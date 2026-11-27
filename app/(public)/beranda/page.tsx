@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import { Reveal } from "@/components/motion";
 import Link from "next/link";
 import { Calendar, CaretRight, Chat, Columns, Info } from "@phosphor-icons/react/dist/ssr";
 import { AiHeroBox } from "@/components/ai-ask-box";
-import { ListingCard, rupiah, type ListingCardProps } from "@/components/listing-card";
+import { ListingCard, type ListingCardProps } from "@/components/listing-card";
+import { rupiah } from "@/lib/pricing";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { StatusBadge } from "@/components/status-badge";
@@ -85,9 +87,7 @@ export default function Page() {
       <SiteHeader active="/kos" role="tenant" reminder="Viewing Selasa 10.00" />
       <main>
         <section className="bg-cream flex flex-col gap-5 px-20 pt-10 pb-10">
-          <h1 className="text-ink text-4xl leading-11 font-bold tracking-[-0.5px]">
-            Halo Keisha, lanjut cari kos?
-          </h1>
+          <h1 className="page-title">Halo Keisha, lanjut cari kos?</h1>
           <AiHeroBox
             placeholder="Misal: yang dekat FT UGM tapi ada parkir motor"
             className="w-[860px]"
@@ -164,11 +164,11 @@ export default function Page() {
               Dekat UGM, UNY, dan UII. Semua pemiliknya sudah lolos cek KTP.
             </p>
           </div>
-          <div className="grid grid-cols-4 gap-8">
+          <Reveal className="grid grid-cols-4 gap-8">
             {featured.map((l) => (
               <ListingCard key={l.id} {...l} />
             ))}
-          </div>
+          </Reveal>
         </section>
       </main>
       <SiteFooter />

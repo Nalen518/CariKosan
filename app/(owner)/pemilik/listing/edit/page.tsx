@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import { Alert } from "@/components/alert";
 import Link from "next/link";
-import { Check, Plus, User, Warning } from "@phosphor-icons/react/dist/ssr";
+import { Check, Plus, User } from "@phosphor-icons/react/dist/ssr";
 import { ConsoleShell } from "@/components/console-shell";
-import { ListingCard, rupiah } from "@/components/listing-card";
+import { ListingCard } from "@/components/listing-card";
+import { monthlyTotal, rupiah, type Fee } from "@/lib/pricing";
 import { StatusBadge } from "@/components/status-badge";
 import { buttonVariants } from "@/components/ui/button";
 
@@ -52,7 +54,7 @@ function Choice({
 
 const photos = ["Tampak depan", "Dalam kamar", "Kamar mandi", "Dapur"];
 
-const fees = [
+const fees: (Fee & { name: string; label: string; help: string })[] = [
   {
     name: "electricity",
     label: "Listrik",
@@ -71,7 +73,7 @@ const fees = [
   },
 ];
 const rent = 1000000;
-const total = fees.reduce((sum, f) => sum + (f.mode === "included" ? 0 : f.amount), rent); // BR-01
+const total = monthlyTotal(rent, fees);
 
 const facilities = [
   ["ac", "AC"],
@@ -99,7 +101,7 @@ export default function Page() {
         Kos saya
       </Link>
       <div className="flex items-center gap-3">
-        <h1 className="text-ink text-4xl leading-11 font-bold tracking-[-0.5px]">Edit Kamar 5</h1>
+        <h1 className="page-title">Edit Kamar 5</h1>
         <StatusBadge tone="success" icon={Check}>
           Aktif
         </StatusBadge>
@@ -318,16 +320,10 @@ export default function Page() {
             monthlyTotal={total}
             includedNote="Total sudah termasuk semua biaya"
           />
-          <div className="bg-sogan-subtle flex gap-3 rounded-md px-4 py-3 text-sm">
-            <Warning size={20} className="text-sogan shrink-0" aria-hidden />
-            <div className="flex flex-col gap-0.5">
-              <p className="text-ink font-semibold">Perubahan dicek tim dulu</p>
-              <p className="text-ink-soft">
-                Selama dicek, kamar ini disembunyikan dari pencarian. Mengubah jumlah kamar kosong
-                saja nggak perlu dicek.
-              </p>
-            </div>
-          </div>
+          <Alert tone="warning" title="Perubahan dicek tim dulu">
+            Selama dicek, kamar ini disembunyikan dari pencarian. Mengubah jumlah kamar kosong saja
+            nggak perlu dicek.
+          </Alert>
           <Link href="/pemilik/listing" className={buttonVariants({ size: "lg" })}>
             Simpan dan kirim
           </Link>

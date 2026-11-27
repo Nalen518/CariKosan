@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Reveal } from "@/components/motion";
 import Link from "next/link";
 import { Suspense } from "react";
 import {
@@ -11,7 +12,8 @@ import {
   SlidersHorizontal,
   Star,
 } from "@phosphor-icons/react/dist/ssr";
-import { ListingCard, rupiah, type ListingCardProps } from "@/components/listing-card";
+import { ListingCard, type ListingCardProps } from "@/components/listing-card";
+import { rupiah } from "@/lib/pricing";
 import { SiteHeader } from "@/components/site-header";
 import { buttonVariants } from "@/components/ui/button";
 
@@ -327,11 +329,11 @@ function FilterView() {
           </Link>
         </div>
 
-        <div className="grid grid-cols-3 gap-5">
+        <Reveal className="grid grid-cols-3 gap-5">
           {results.map((l) => (
             <ListingCard key={l.id} {...l} />
           ))}
-        </div>
+        </Reveal>
 
         <nav aria-label="Halaman" className="flex items-center gap-2">
           {[1, 2, 3, 4].map((n) =>

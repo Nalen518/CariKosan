@@ -21,7 +21,7 @@ import {
   WashingMachine,
   WifiHigh,
 } from "@phosphor-icons/react/dist/ssr";
-import { rupiah } from "@/components/listing-card";
+import { feeLabel, monthlyTotal, rupiah, type Fee } from "@/lib/pricing";
 import { SiteHeader } from "@/components/site-header";
 import { buttonVariants } from "@/components/ui/button";
 
@@ -58,15 +58,13 @@ const reviews = [
   },
 ];
 
-// BR-01: total = rent + every fee not "included"; deposit shown apart
-const costs = [
-  ["Sewa kamar", 1150000],
-  ["Listrik", 150000],
-  ["Air", 50000],
-  ["WiFi", 50000],
-  ["Kebersihan", 50000],
-] as const;
-const monthlyTotal = costs.reduce((sum, [, amount]) => sum + amount, 0);
+const rent = 1150000;
+const fees: [string, Fee][] = [
+  ["Listrik", { mode: "estimate", amount: 150000 }],
+  ["Air", { mode: "fixed", amount: 50000 }],
+  ["WiFi", { mode: "fixed", amount: 50000 }],
+  ["Kebersihan", { mode: "fixed", amount: 50000 }],
+];
 
 const card = "bg-background rounded-lg border p-6";
 
@@ -91,9 +89,7 @@ export default function Page() {
                 Kos Putri
               </span>
             </div>
-            <h1 className="text-ink text-4xl leading-11 font-bold tracking-[-0.5px]">
-              Kos Melati Sagan
-            </h1>
+            <h1 className="page-title">Kos Melati Sagan</h1>
             <div className="flex items-center gap-4 text-sm">
               <p className="text-ink-soft flex items-center gap-1.5">
                 <MapPin size={18} aria-hidden />
@@ -239,15 +235,26 @@ export default function Page() {
           <aside className="flex w-[400px] flex-col items-start gap-4">
             <section className={`${card} flex w-full flex-col gap-3 text-sm`}>
               <h2 className="text-ink text-base font-semibold">Biaya per bulan</h2>
-              {costs.map(([label, amount]) => (
+              <p className="flex justify-between">
+                <span className="text-ink-soft">Sewa kamar</span>
+                <span className="text-ink">{rupiah(rent)}</span>
+              </p>
+              {fees.map(([label, fee]) => (
                 <p key={label} className="flex justify-between">
                   <span className="text-ink-soft">{label}</span>
-                  <span className="text-ink">{rupiah(amount)}</span>
+                  <span className="text-ink">{feeLabel(fee)}</span>
                 </p>
               ))}
               <p className="flex justify-between border-t pt-3 leading-6">
                 <span className="text-ink text-base font-semibold">Total per bulan</span>
-                <span className="text-primary text-lg font-bold">{rupiah(monthlyTotal)}</span>
+                <span className="text-primary text-lg font-bold">
+                  {rupiah(
+                    monthlyTotal(
+                      rent,
+                      fees.map(([, f]) => f),
+                    ),
+                  )}
+                </span>
               </p>
               <p className="text-muted-foreground flex justify-between text-xs">
                 <span>Deposit (sekali, balik lagi)</span>

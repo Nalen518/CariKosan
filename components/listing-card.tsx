@@ -1,3 +1,4 @@
+import { rupiah } from "@/lib/pricing";
 import Link from "next/link";
 import {
   Heart,
@@ -22,8 +23,6 @@ export type ListingCardProps = {
   verified?: boolean;
   saved?: boolean;
 };
-
-export const rupiah = (n: number) => `Rp${n.toLocaleString("id-ID")}`;
 
 // Width comes from the parent grid (Figma: 296 in a 4-col row, 400 in a 2-col row).
 export function ListingCard({ verified = true, saved = false, ...p }: ListingCardProps) {

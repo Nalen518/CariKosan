@@ -1,17 +1,9 @@
 import type { Metadata } from "next";
+import { Alert } from "@/components/alert";
 import Link from "next/link";
-import {
-  Check,
-  Info,
-  Pencil,
-  Plus,
-  Upload,
-  User,
-  Warning,
-  X,
-} from "@phosphor-icons/react/dist/ssr";
+import { Check, Info, Pencil, Plus, Upload, User, X } from "@phosphor-icons/react/dist/ssr";
 import { ConsoleShell } from "@/components/console-shell";
-import { rupiah } from "@/components/listing-card";
+import { rupiah } from "@/lib/pricing";
 import { StatusBadge } from "@/components/status-badge";
 import { buttonVariants } from "@/components/ui/button";
 
@@ -92,7 +84,7 @@ export default function Page() {
     <ConsoleShell console="owner" active="/pemilik/listing">
       <div className="flex items-center justify-between">
         <div className="flex flex-col gap-1">
-          <h1 className="text-ink text-4xl leading-11 font-bold tracking-[-0.5px]">Kos saya</h1>
+          <h1 className="page-title">Kos saya</h1>
           <p className="text-ink-soft text-sm">Kos Melati Sagan, Jl. Sagan Kidul</p>
         </div>
         <Link href="/pemilik/listing/edit" className={buttonVariants({ size: "lg" })}>
@@ -101,16 +93,10 @@ export default function Page() {
         </Link>
       </div>
 
-      <div className="bg-sogan-subtle flex gap-3 rounded-md px-4 py-3 text-sm">
-        <Warning size={20} className="text-sogan shrink-0" aria-hidden />
-        <div className="flex flex-col gap-0.5">
-          <p className="text-ink font-semibold">Verifikasi KTP kamu lagi dicek</p>
-          <p className="text-ink-soft">
-            Badge Terverifikasi muncul otomatis di semua kamar setelah disetujui. Biasanya 1 sampai
-            2 hari kerja.
-          </p>
-        </div>
-      </div>
+      <Alert tone="warning" title="Verifikasi KTP kamu lagi dicek">
+        Badge Terverifikasi muncul otomatis di semua kamar setelah disetujui. Biasanya 1 sampai 2
+        hari kerja.
+      </Alert>
 
       <div className="grid grid-cols-3 gap-4">
         {stats.map((s) => (

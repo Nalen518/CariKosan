@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Check, ShieldCheck, Star, Trash, X } from "@phosphor-icons/react/dist/ssr";
 import { AiAskBox } from "@/components/ai-ask-box";
-import { rupiah } from "@/components/listing-card";
+import { rupiah } from "@/lib/pricing";
 import { SiteHeader } from "@/components/site-header";
 import { buttonVariants } from "@/components/ui/button";
 
@@ -72,9 +72,7 @@ export default function Page() {
         </Link>
 
         <div className="flex flex-col gap-1">
-          <h1 className="text-ink text-4xl leading-11 font-bold tracking-[-0.5px]">
-            Bandingkan 3 kos
-          </h1>
+          <h1 className="page-title">Bandingkan 3 kos</h1>
           <p className="text-ink-soft text-sm">
             Semua harga sudah all-in per bulan. Data diambil dari listing terverifikasi.
           </p>

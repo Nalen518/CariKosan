@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Check, ShieldCheck, X } from "@phosphor-icons/react/dist/ssr";
 import { NoteField, PageTitle, panel, row } from "@/components/admin-parts";
 import { ConsoleShell } from "@/components/console-shell";
-import { rupiah } from "@/components/listing-card";
+import { feeLabel, monthlyTotal, rupiah, type Fee } from "@/lib/pricing";
 import { StatusBadge } from "@/components/status-badge";
 import { buttonVariants } from "@/components/ui/button";
 
@@ -19,13 +19,13 @@ const queue = [
   { name: "Kos Seruni Pogung", by: "Pak Hendro, 3 jam lalu" },
   { name: "Kos Melati Sagan, Kamar 5", by: "Ibu Sri, 2 jam lalu" },
 ];
-const costs = [
-  ["Sewa kamar", 1000000],
-  ["Listrik", 150000],
-  ["Air", 50000],
-  ["WiFi", 50000],
-  ["Kebersihan", 0],
-] as const;
+const rent = 1000000;
+const fees: [string, Fee][] = [
+  ["Listrik", { mode: "estimate", amount: 150000 }],
+  ["Air", { mode: "fixed", amount: 50000 }],
+  ["WiFi", { mode: "fixed", amount: 50000 }],
+  ["Kebersihan", { mode: "included", amount: 0 }],
+];
 
 export default function Page() {
   return (
@@ -60,15 +60,25 @@ export default function Page() {
             <span className="bg-placeholder h-20 rounded-md" />
           </div>
           <dl className="flex flex-col gap-2 text-sm">
-            {costs.map(([label, amount]) => (
+            {[
+              ["Sewa kamar", rupiah(rent)] as const,
+              ...fees.map(([l, f]) => [l, feeLabel(f)] as const),
+            ].map(([label, value]) => (
               <div key={label} className="flex justify-between">
                 <dt className="text-ink-soft">{label}</dt>
-                <dd className="text-ink">{amount ? rupiah(amount) : "Termasuk sewa"}</dd>
+                <dd className="text-ink">{value}</dd>
               </div>
             ))}
             <div className="flex justify-between border-t pt-2 font-semibold">
               <dt className="text-ink">Total all-in</dt>
-              <dd className="text-primary">{rupiah(costs.reduce((s, [, a]) => s + a, 0))}</dd>
+              <dd className="text-primary">
+                {rupiah(
+                  monthlyTotal(
+                    rent,
+                    fees.map(([, f]) => f),
+                  ),
+                )}
+              </dd>
             </div>
           </dl>
           <p className="text-ink-soft text-sm">
