@@ -169,7 +169,7 @@ export default function Page() {
           <div className="flex gap-3 rounded-md border px-4 py-3 text-sm">
             <Info size={20} className="text-icon shrink-0" aria-hidden />
             <div className="flex flex-col gap-0.5">
-              <p className="text-ink font-semibold">Hasil cuma dari kos terverifikasi</p>
+              <p className="text-ink font-semibold">Hasil cuma dari listing CariKosan</p>
               <p className="text-ink-soft">
                 AI CariKosan nggak bakal ngarang listing. Permintaanmu dicatat untuk keamanan.
               </p>
