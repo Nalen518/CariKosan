@@ -4,7 +4,7 @@ import { Check } from "@phosphor-icons/react/dist/ssr";
 export function PageTitle({ title, sub }: { title: string; sub: string }) {
   return (
     <div className="flex flex-col gap-1">
-      <h1 className="text-ink text-4xl leading-11 font-bold tracking-[-0.5px]">{title}</h1>
+      <h1 className="page-title">{title}</h1>
       <p className="text-ink-soft text-sm">{sub}</p>
     </div>
   );

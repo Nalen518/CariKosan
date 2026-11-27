@@ -62,9 +62,7 @@ export default function Page() {
     <ConsoleShell console="owner" active="/pemilik/jadwal">
       <div className="flex items-center gap-2">
         <div className="flex flex-1 flex-col gap-1">
-          <h1 className="text-ink text-4xl leading-11 font-bold tracking-[-0.5px]">
-            Jadwal viewing
-          </h1>
+          <h1 className="page-title">Jadwal viewing</h1>
           <p className="text-ink-soft text-sm">3 sampai 9 Nov 2026</p>
         </div>
         <button type="button" className={buttonVariants({ variant: "outline" })}>

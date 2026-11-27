@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Alert } from "@/components/alert";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Check, Eye, IdentificationCard, Info, Warning, X } from "@phosphor-icons/react/dist/ssr";
@@ -37,22 +38,14 @@ function Review({ approved }: { approved: boolean }) {
       </Link>
 
       {approved && (
-        <div className="bg-success-subtle flex gap-3 rounded-md px-4 py-3 text-sm">
-          <Check size={20} className="text-success-icon shrink-0" aria-hidden />
-          <div className="flex flex-col gap-0.5">
-            <p className="text-ink font-semibold">Sri Rahayu sudah terverifikasi</p>
-            <p className="text-ink-soft">
-              Badge Terverifikasi aktif di 6 kamar. Pemilik sudah dapat notifikasi.
-            </p>
-          </div>
-        </div>
+        <Alert tone="success" title="Sri Rahayu sudah terverifikasi">
+          Badge Terverifikasi aktif di 6 kamar. Pemilik sudah dapat notifikasi.
+        </Alert>
       )}
 
       <div className="flex flex-col gap-5">
         <div className="flex items-center gap-3">
-          <h1 className="text-ink text-4xl leading-11 font-bold tracking-[-0.5px]">
-            Verifikasi pemilik: Sri Rahayu
-          </h1>
+          <h1 className="page-title">Verifikasi pemilik: Sri Rahayu</h1>
           {approved ? (
             <StatusBadge tone="success" icon={Check}>
               Disetujui

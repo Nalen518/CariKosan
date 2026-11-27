@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import { Alert } from "@/components/alert";
 import Link from "next/link";
-import { Check, Info, PaperPlaneRight } from "@phosphor-icons/react/dist/ssr";
+import { Check, PaperPlaneRight } from "@phosphor-icons/react/dist/ssr";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { StarInput } from "@/components/star-input";
@@ -26,7 +27,7 @@ export default function Page() {
         <Link href="/akun/viewing" className={`${buttonVariants({ variant: "ghost" })} self-start`}>
           Kembali ke viewing saya
         </Link>
-        <h1 className="text-ink text-4xl leading-11 font-bold tracking-[-0.5px]">Tulis ulasan</h1>
+        <h1 className="page-title">Tulis ulasan</h1>
 
         <div className="flex items-start gap-8">
           <div className="bg-background flex w-[868px] flex-col gap-6 rounded-lg border p-6">
@@ -80,16 +81,10 @@ export default function Page() {
                 ))}
               </ul>
             </section>
-            <div className="bg-background flex gap-3 rounded-md border px-4 py-3 text-sm">
-              <Info size={20} className="text-icon shrink-0" aria-hidden />
-              <div className="flex flex-col gap-0.5">
-                <p className="text-ink font-semibold">Kenapa ada badge penghuni?</p>
-                <p className="text-ink-soft">
-                  Ulasanmu baru tampil setelah pemilik konfirmasi kamu benar tinggal di sini. Jadi
-                  nggak ada ulasan titipan.
-                </p>
-              </div>
-            </div>
+            <Alert tone="info" title="Kenapa ada badge penghuni?">
+              Ulasanmu baru tampil setelah pemilik konfirmasi kamu benar tinggal di sini. Jadi nggak
+              ada ulasan titipan.
+            </Alert>
           </aside>
         </div>
       </main>

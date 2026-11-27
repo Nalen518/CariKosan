@@ -56,9 +56,7 @@ export default function Page() {
       <div className="flex h-screen">
         <section className="bg-background flex w-[380px] shrink-0 flex-col overflow-y-auto border-r">
           <div className="flex flex-col gap-4 px-6 pt-8 pb-5">
-            <h1 className="text-ink text-4xl leading-11 font-bold tracking-[-0.5px]">
-              Pesan masuk
-            </h1>
+            <h1 className="page-title">Pesan masuk</h1>
             <div className="flex flex-wrap gap-2">
               <button type="button" className={pillOff}>
                 Semua

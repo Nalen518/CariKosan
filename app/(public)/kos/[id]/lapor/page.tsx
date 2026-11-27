@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import { Alert } from "@/components/alert";
 import Link from "next/link";
-import { Flag, Info } from "@phosphor-icons/react/dist/ssr";
+import { Flag } from "@phosphor-icons/react/dist/ssr";
 import { Drawer } from "@/components/drawer";
 import { buttonVariants } from "@/components/ui/button";
 import ListingDetail from "../page";
@@ -77,13 +78,9 @@ export default function Page() {
           </p>
         </div>
 
-        <div className="flex gap-3 rounded-md border px-4 py-3 text-sm">
-          <Info size={20} className="text-icon shrink-0" aria-hidden />
-          <div className="flex flex-col gap-0.5">
-            <p className="text-ink font-semibold">Kamu bakal dikabari hasilnya</p>
-            <p className="text-ink-soft">Kami kirim notifikasi setelah laporan selesai ditinjau.</p>
-          </div>
-        </div>
+        <Alert tone="info" title="Kamu bakal dikabari hasilnya">
+          Kami kirim notifikasi setelah laporan selesai ditinjau.
+        </Alert>
 
         <div className="mt-auto flex gap-3">
           <Link href={`/kos/${id}`} className={buttonVariants({ variant: "outline", size: "lg" })}>

@@ -41,7 +41,7 @@ export default function Page({ searchParams }: PageProps<"/masuk">) {
           <Logo />
         </div>
         <div className="relative flex flex-col gap-6">
-          <p className="text-ink text-4xl leading-11 font-bold tracking-[-0.5px]">
+          <p className="page-title">
             Satu akun buat cari kos
             <br />
             atau kelola kosmu.

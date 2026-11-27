@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { LockKey, PaperPlaneRight, ShieldCheck, Warning } from "@phosphor-icons/react/dist/ssr";
+import { Alert } from "@/components/alert";
+import { LockKey, PaperPlaneRight, ShieldCheck } from "@phosphor-icons/react/dist/ssr";
 import { Drawer, DrawerClose } from "@/components/drawer";
 import { StatusBadge } from "@/components/status-badge";
 import ListingDetail from "../page";
@@ -74,16 +75,10 @@ export default function Page() {
 
         <div className="flex flex-col gap-3 border-t px-6 pt-4 pb-5">
           {/* FR-CHAT-03: shown when the draft has a phone/email/WA link (INQ-04 422 CONTACT_DETAILS_DETECTED) */}
-          <div role="alert" className="bg-sogan-subtle flex gap-3 rounded-md px-4 py-3 text-sm">
-            <Warning size={20} className="text-sogan shrink-0" aria-hidden />
-            <div className="flex flex-col gap-0.5">
-              <p className="text-ink font-semibold">Jangan kirim nomor HP dulu</p>
-              <p className="text-ink-soft">
-                Kami lihat ada nomor HP di pesanmu. Ngobrol di sini aja sampai kamu yakin, biar aman
-                dari penipuan.
-              </p>
-            </div>
-          </div>
+          <Alert tone="warning" role="alert" title="Jangan kirim nomor HP dulu">
+            Kami lihat ada nomor HP di pesanmu. Ngobrol di sini aja sampai kamu yakin, biar aman
+            dari penipuan.
+          </Alert>
           <div className="border-destructive flex items-center gap-2.5 rounded-[12px] border-[1.5px] py-2 pr-2 pl-4">
             <input
               aria-label="Tulis pesan ke pemilik"

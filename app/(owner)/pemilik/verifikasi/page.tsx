@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Alert } from "@/components/alert";
 import { Suspense } from "react";
 import {
   CaretRight,
@@ -61,9 +62,7 @@ function Status({ approved }: { approved: boolean }) {
   return (
     <ConsoleShell console="owner" active="/pemilik/verifikasi">
       <div className="flex flex-col gap-1">
-        <h1 className="text-ink text-4xl leading-11 font-bold tracking-[-0.5px]">
-          Status verifikasi
-        </h1>
+        <h1 className="page-title">Status verifikasi</h1>
         <p className="text-ink-soft text-sm">
           {approved
             ? "Kamu sudah terverifikasi. Badge tampil di 6 kamarmu sejak 5 Nov 2026."
@@ -72,16 +71,10 @@ function Status({ approved }: { approved: boolean }) {
       </div>
 
       {approved && (
-        <div className="bg-success-subtle flex gap-3 rounded-md px-4 py-3 text-sm">
-          <Check size={20} className="text-success-icon shrink-0" aria-hidden />
-          <div className="flex flex-col gap-0.5">
-            <p className="text-ink font-semibold">Selamat, kamu sudah terverifikasi</p>
-            <p className="text-ink-soft">
-              Disetujui admin pada 5 Nov 2026. Penyewa sekarang lihat badge Terverifikasi di semua
-              kamarmu.
-            </p>
-          </div>
-        </div>
+        <Alert tone="success" title="Selamat, kamu sudah terverifikasi">
+          Disetujui admin pada 5 Nov 2026. Penyewa sekarang lihat badge Terverifikasi di semua
+          kamarmu.
+        </Alert>
       )}
 
       <ol className="bg-background flex items-center gap-3 rounded-lg border px-6 py-5">

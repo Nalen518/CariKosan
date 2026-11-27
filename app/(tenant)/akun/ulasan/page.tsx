@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import { Alert } from "@/components/alert";
 import Link from "next/link";
-import { CaretRight, Check, Info, Star, Warning } from "@phosphor-icons/react/dist/ssr";
+import { CaretRight, Check, Info, Star } from "@phosphor-icons/react/dist/ssr";
 import { AccountShell } from "@/components/account-shell";
 import { StatusBadge } from "@/components/status-badge";
 import { buttonVariants } from "@/components/ui/button";
@@ -70,15 +71,9 @@ export default function Page() {
                 Lihat di listing
               </Link>
             ) : (
-              <div className="bg-sogan-subtle flex gap-3 rounded-md px-4 py-3 text-sm">
-                <Warning size={20} className="text-sogan shrink-0" aria-hidden />
-                <div className="flex flex-col gap-0.5">
-                  <p className="text-ink font-semibold">Menunggu konfirmasi pemilik</p>
-                  <p className="text-ink-soft">
-                    Ulasan tampil setelah pemilik konfirmasi kamu pernah tinggal di sini.
-                  </p>
-                </div>
-              </div>
+              <Alert tone="warning" title="Menunggu konfirmasi pemilik">
+                Ulasan tampil setelah pemilik konfirmasi kamu pernah tinggal di sini.
+              </Alert>
             )}
           </li>
         ))}

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Alert } from "@/components/alert";
 import { DownloadSimple, Info, SignOut, Trash } from "@phosphor-icons/react/dist/ssr";
 import { AccountShell } from "@/components/account-shell";
 import { StatusBadge } from "@/components/status-badge";
@@ -137,15 +138,9 @@ export default function Page() {
             </div>
           </section>
 
-          <div className="bg-background flex gap-3 rounded-md border px-4 py-3 text-sm">
-            <Info size={20} className="text-icon shrink-0" aria-hidden />
-            <div className="flex flex-col gap-0.5">
-              <p className="text-ink font-semibold">Soal obrolan AI</p>
-              <p className="text-ink-soft">
-                Permintaan ke AI dicatat untuk keamanan, dan nggak dipakai buat melatih model.
-              </p>
-            </div>
-          </div>
+          <Alert tone="info" title="Soal obrolan AI">
+            Permintaan ke AI dicatat untuk keamanan, dan nggak dipakai buat melatih model.
+          </Alert>
         </div>
       </div>
     </AccountShell>
