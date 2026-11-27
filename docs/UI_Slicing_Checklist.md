@@ -8,7 +8,7 @@ Rules for this phase (decided 18 Nov 2026):
 - No mock-data layer: page content is the Figma content, written in the page.
 - Icons: Phosphor (`@phosphor-icons/react`), replacing `lucide-react`.
 - Map View stays a blank placeholder.
-- Scope: pages 01–16. The "▢ Lo-fi Prototype" page is skipped.
+- Scope: pages 01–32 (17–32 added 27 Nov 2026). The "▢ Lo-fi Prototype" page is skipped.
 
 Legend: `[ ]` todo · `[~]` in progress · `[x]` done
 
@@ -43,10 +43,27 @@ Legend: `[ ]` todo · `[~]` in progress · `[x]` done
 | 14  | Report Listing       | `/kos/[id]/lapor` (drawer)                    | [x]    |
 | 15  | Request Sent         | `/kos/[id]/viewing/terkirim` (dialog)         | [x]    |
 | 16  | Saved Listings       | `/akun/tersimpan`                             | [x]    |
+| 17  | My Viewings          | `/akun/viewing`                               | [x]    |
+| 18  | Write Review         | `/akun/ulasan/tulis`                          | [x]    |
+| 19  | My Reviews           | `/akun/ulasan`                                | [x]    |
+| 20  | Settings             | `/akun/pengaturan`                            | [x]    |
+| 21  | About AI Search      | `/tentang?bagian=cara-kerja-ai`               | [x]    |
+| 22  | About Verification   | `/tentang?bagian=verifikasi`                  | [x]    |
+| 23  | About Responsible AI | `/tentang?bagian=ai-bertanggung-jawab`        | [x]    |
+| 24  | Owner Inbox          | `/pemilik/pesan`                              | [x]    |
+| 25  | Owner Calendar       | `/pemilik/jadwal`                             | [x]    |
+| 26  | Listing Editor       | `/pemilik/listing/edit`                       | [x]    |
+| 27  | Owner Verified       | `/pemilik/verifikasi?status=approved`         | [x]    |
+| 28  | Admin Moderation     | `/admin/moderasi`                             | [x]    |
+| 29  | Admin Reports        | `/admin/laporan`                              | [x]    |
+| 30  | Admin AI Logs        | `/admin/ai-logs`                              | [x]    |
+| 31  | Admin Users          | `/admin/pengguna`                             | [x]    |
+| 32  | Admin Approved       | `/admin/verifikasi/[id]?status=approved`      | [x]    |
 
 ## Later (not in this phase)
 
-- Pages 17–32
+- GSAP animation (hero first)
+- `/admin/verifikasi` queue and `/admin/audit` (not in Figma, still placeholders)
 - Mobile layouts (NFR-A11Y-04, 360 px)
 - Backend wiring by the API contract
 
@@ -59,3 +76,15 @@ Legend: `[ ]` todo · `[~]` in progress · `[x]` done
 5. Home logged in (10) + Saved (16): no saved searches, recommendations or price/room alerts; Home shows featured verified listings (FR-HOME-02).
 6. Filter (11): one campus (LST-01 `campusId`).
 7. Admin sidebar: Audit log item added (ADM-12).
+
+## Pages 17–32: where the SRD / API contract was followed over Figma
+
+- 18 review: stars + text only (REV-02). 19: no edit/delete.
+- 20 settings: the three ME-02 switches, data download, my reports; no personalisation.
+- 21/23 and AI results: AI requests are logged (FR-AILOG-01); unverified owners appear, marked (D-5); no "report AI answer".
+- 26 editor: contract fields, a mode per fee, 20 photos max, edited listings hidden until approved.
+- 28 moderation: no auto-checks, photo similarity or price diff. 29: RPT-01 reasons, open/resolved only.
+- 30: adds "Di luar topik" and "Abaikan". 31: account statuses only, adds restrict/restore.
+- 32: nothing from OCR is shown after the decision (FR-VER-05).
+
+Still to check: Home hero copy says the AI searches only KTP-checked owners, which conflicts with D-5.
