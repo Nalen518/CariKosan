@@ -171,7 +171,7 @@ export default function Page() {
             <div className="flex flex-col gap-0.5">
               <p className="text-ink font-semibold">Hasil cuma dari kos terverifikasi</p>
               <p className="text-ink-soft">
-                AI CariKosan nggak bakal ngarang listing. Obrolan ini juga nggak disimpan.
+                AI CariKosan nggak bakal ngarang listing. Permintaanmu dicatat untuk keamanan.
               </p>
             </div>
           </div>
