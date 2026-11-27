@@ -48,7 +48,7 @@ const consoles: Record<"owner" | "admin", Console> = {
         icon: IdentificationCard,
         count: 4,
       },
-      { href: "/admin/laporan", label: "Laporan", icon: Flag, count: 2 },
+      { href: "/admin/laporan", label: "Laporan", icon: Flag, count: 3 },
       { href: "/admin/ai-logs", label: "Log AI", icon: ChatText },
       { href: "/admin/pengguna", label: "Pengguna", icon: User },
       { href: "/admin/audit", label: "Audit log", icon: ClockCounterClockwise },
