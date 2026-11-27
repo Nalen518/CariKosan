@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import { Alert } from "@/components/alert";
+import { Reveal } from "@/components/motion";
 import Link from "next/link";
 import {
   Check,
   Columns,
-  Info,
   List,
   MapTrifold,
   SlidersHorizontal,
@@ -166,15 +167,9 @@ export default function Page() {
             label="Tambah permintaan"
             placeholder="Misal: ada parkir motor"
           />
-          <div className="flex gap-3 rounded-md border px-4 py-3 text-sm">
-            <Info size={20} className="text-icon shrink-0" aria-hidden />
-            <div className="flex flex-col gap-0.5">
-              <p className="text-ink font-semibold">Hasil cuma dari listing CariKosan</p>
-              <p className="text-ink-soft">
-                AI CariKosan nggak bakal ngarang listing. Permintaanmu dicatat untuk keamanan.
-              </p>
-            </div>
-          </div>
+          <Alert tone="info" title="Hasil cuma dari listing CariKosan">
+            AI CariKosan nggak bakal ngarang listing. Permintaanmu dicatat untuk keamanan.
+          </Alert>
         </aside>
 
         <section className="flex w-[848px] flex-col gap-5">
@@ -217,11 +212,11 @@ export default function Page() {
             </Link>
           </div>
 
-          <div className="grid w-[824px] grid-cols-2 gap-6">
+          <Reveal className="grid w-[824px] grid-cols-2 gap-6">
             {results.map((l) => (
               <ListingCard key={l.id} {...l} />
             ))}
-          </div>
+          </Reveal>
 
           {/* FR-AI-S-03: closest matches with the relaxed criterion explained */}
           <div className="flex flex-col gap-4 pt-2">
@@ -229,11 +224,11 @@ export default function Page() {
             <p className="text-ink-soft text-sm">
               Budget kamu aku longgarkan sedikit, sampai Rp1,6 juta. Kriteria lain tetap sama.
             </p>
-            <div className="grid w-[824px] grid-cols-2 gap-6">
+            <Reveal className="grid w-[824px] grid-cols-2 gap-6">
               {almost.map((l) => (
                 <ListingCard key={l.id} {...l} />
               ))}
-            </div>
+            </Reveal>
           </div>
 
           <div className="bg-ink flex items-center justify-between rounded-[14px] py-3.5 pr-3.5 pl-5">

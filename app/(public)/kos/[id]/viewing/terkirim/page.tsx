@@ -30,7 +30,7 @@ export default function Page() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="sent-title"
-          className="bg-background relative flex w-[520px] flex-col gap-5 rounded-[20px] px-8 pt-8 pb-7 shadow-[0_16px_40px_-8px_rgb(15_23_42/0.14)]"
+          className="bg-background animate-in fade-in zoom-in-95 relative flex w-[520px] flex-col gap-5 rounded-[20px] px-8 pt-8 pb-7 shadow-[0_16px_40px_-8px_rgb(15_23_42/0.14)] duration-300 motion-reduce:animate-none"
         >
           <span className="bg-success-subtle grid size-14 place-items-center rounded-full">
             <Check size={28} className="text-success-icon" aria-hidden />

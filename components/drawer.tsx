@@ -29,12 +29,17 @@ export function Drawer({
 }) {
   return (
     <div className="fixed inset-0 z-50">
-      <Link href={closeHref} tabIndex={-1} aria-hidden className="bg-ink/45 absolute inset-0" />
+      <Link
+        href={closeHref}
+        tabIndex={-1}
+        aria-hidden
+        className="bg-ink/45 animate-in fade-in absolute inset-0 duration-200 motion-reduce:animate-none"
+      />
       <div
         role="dialog"
         aria-modal="true"
         aria-label={label}
-        className={`bg-background absolute inset-y-0 right-0 flex w-[480px] flex-col shadow-[0_16px_40px_-8px_rgb(15_23_42/0.14)] ${
+        className={`bg-background animate-in slide-in-from-right absolute inset-y-0 right-0 flex w-[480px] flex-col shadow-[0_16px_40px_-8px_rgb(15_23_42/0.14)] duration-300 motion-reduce:animate-none ${
           layout === "form" ? "gap-6 overflow-y-auto px-7 py-6" : ""
         }`}
       >
