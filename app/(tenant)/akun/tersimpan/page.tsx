@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Columns } from "@phosphor-icons/react/dist/ssr";
-import { AccountTabs } from "@/components/account-tabs";
+import { AccountShell } from "@/components/account-shell";
 import { ListingCard, type ListingCardProps } from "@/components/listing-card";
-import { SiteFooter } from "@/components/site-footer";
-import { SiteHeader } from "@/components/site-header";
 import { buttonVariants } from "@/components/ui/button";
 
 // Figma 16 Saved Listings. FR-FAV-01 (saved, unsave), FR-FAV-02 (pick 2–3 to compare). API FAV-01/03, FAV-04.
@@ -68,46 +66,39 @@ const picked = saved.filter((s) => s.picked);
 
 export default function Page() {
   return (
-    <div className="paper-grain bg-cream flex min-h-full flex-col">
-      <SiteHeader role="tenant" reminder="Viewing Selasa 10.00" />
-      <main className="flex flex-col gap-6 px-20 pt-8 pb-[72px]">
-        <h1 className="text-ink text-4xl leading-11 font-bold tracking-[-0.5px]">Akun saya</h1>
-        <AccountTabs active="/akun/tersimpan" />
-
-        <div className="flex items-center justify-between">
-          <div className="flex flex-col gap-1">
-            <h2 className="text-ink text-xl leading-7 font-semibold">4 kos tersimpan</h2>
-            <p className="text-ink-soft text-sm">Pilih 2 sampai 3 kos untuk dibandingkan.</p>
-          </div>
-          <Link
-            href={`/bandingkan?ids=${picked.map((s) => s.id).join(",")}`}
-            className={buttonVariants()}
-          >
-            <Columns aria-hidden />
-            Bandingkan {picked.length} kos
-          </Link>
+    <AccountShell active="/akun/tersimpan" reminder="Viewing Selasa 10.00">
+      <div className="flex items-center justify-between">
+        <div className="flex flex-col gap-1">
+          <h2 className="text-ink text-xl leading-7 font-semibold">4 kos tersimpan</h2>
+          <p className="text-ink-soft text-sm">Pilih 2 sampai 3 kos untuk dibandingkan.</p>
         </div>
+        <Link
+          href={`/bandingkan?ids=${picked.map((s) => s.id).join(",")}`}
+          className={buttonVariants()}
+        >
+          <Columns aria-hidden />
+          Bandingkan {picked.length} kos
+        </Link>
+      </div>
 
-        <ul className="grid grid-cols-4 gap-8">
-          {saved.map(({ picked: isPicked, ...card }) => (
-            <li key={card.id} className="flex flex-col gap-2.5">
-              <ListingCard {...card} saved />
-              <label className="text-ink-soft flex cursor-pointer items-center gap-2.5 text-sm">
-                <input
-                  type="checkbox"
-                  name="compare"
-                  value={card.id}
-                  defaultChecked={isPicked}
-                  className="accent-primary size-5"
-                />
-                Pilih untuk bandingkan
-                <span className="sr-only"> {card.name}</span>
-              </label>
-            </li>
-          ))}
-        </ul>
-      </main>
-      <SiteFooter />
-    </div>
+      <ul className="grid grid-cols-4 gap-8">
+        {saved.map(({ picked: isPicked, ...card }) => (
+          <li key={card.id} className="flex flex-col gap-2.5">
+            <ListingCard {...card} saved />
+            <label className="text-ink-soft flex cursor-pointer items-center gap-2.5 text-sm">
+              <input
+                type="checkbox"
+                name="compare"
+                value={card.id}
+                defaultChecked={isPicked}
+                className="accent-primary size-5"
+              />
+              Pilih untuk bandingkan
+              <span className="sr-only"> {card.name}</span>
+            </label>
+          </li>
+        ))}
+      </ul>
+    </AccountShell>
   );
 }
