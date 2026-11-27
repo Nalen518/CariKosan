@@ -29,9 +29,23 @@ const columns = [
   },
 ];
 
-export function SiteFooter() {
+// roofline = Figma "Roofline strip": quiet pages only (About, Write review)
+export function SiteFooter({ roofline = false }: { roofline?: boolean }) {
   return (
-    <footer className="bg-cream flex flex-col gap-8 border-t px-20 pt-12 pb-10">
+    <footer className="bg-cream relative flex flex-col gap-8 border-t px-20 pt-12 pb-10">
+      {roofline && (
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 bottom-full h-[200px] overflow-hidden"
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element -- decorative strip */}
+          <img
+            src="/images/roofline.png"
+            alt=""
+            className="absolute -bottom-40 h-[480px] w-full object-cover opacity-14 mix-blend-multiply"
+          />
+        </div>
+      )}
       <div className="flex items-start justify-between">
         <div className="flex flex-col gap-3">
           <Logo />
