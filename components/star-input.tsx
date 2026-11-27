@@ -1,6 +1,6 @@
 import { Star } from "@phosphor-icons/react/dist/ssr";
 
-// Native radios, no client JS: stars after the checked one turn grey.
+// Native radios, no client JS: stars up to the checked one turn gold, all grey until one is picked. No default (REV-02 rating is a choice).
 export function StarInput({ legend, name }: { legend: string; name: string }) {
   return (
     <fieldset>
@@ -9,13 +9,13 @@ export function StarInput({ legend, name }: { legend: string; name: string }) {
         {[1, 2, 3, 4, 5].map((n) => (
           <label
             key={n}
-            className="text-rating has-focus-visible:ring-ring [label:has(:checked)~&]:text-border-strong cursor-pointer rounded-sm has-focus-visible:ring-2"
+            className="text-border-strong has-checked:text-rating [&:has(~label_:checked)]:text-rating has-focus-visible:ring-ring cursor-pointer rounded-sm has-focus-visible:ring-2"
           >
             <input
               type="radio"
               name={name}
               value={n}
-              defaultChecked={n === 4}
+              required
               className="sr-only"
               aria-label={`${n} dari 5 bintang`}
             />
