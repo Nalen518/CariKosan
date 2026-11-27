@@ -59,10 +59,12 @@ const consoles: Record<"owner" | "admin", Console> = {
 export function ConsoleShell({
   console: kind,
   active,
+  flush = false,
   children,
 }: {
   console: keyof typeof consoles;
   active: string;
+  flush?: boolean;
   children: React.ReactNode;
 }) {
   const c = consoles[kind];
@@ -109,7 +111,9 @@ export function ConsoleShell({
           </button>
         </div>
       </aside>
-      <main className="flex flex-1 flex-col gap-6 px-10 pt-8 pb-12">{children}</main>
+      <main className={flush ? "min-w-0 flex-1" : "flex flex-1 flex-col gap-6 px-10 pt-8 pb-12"}>
+        {children}
+      </main>
     </div>
   );
 }
