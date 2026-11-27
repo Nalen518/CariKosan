@@ -22,9 +22,9 @@ const columns = [
   {
     title: "Tentang",
     links: [
-      ["Cara kerja AI", "/tentang#cara-kerja-ai"],
-      ["Cara verifikasi", "/tentang#verifikasi"],
-      ["AI yang bertanggung jawab", "/tentang#ai-bertanggung-jawab"],
+      ["Cara kerja AI", "/tentang?bagian=cara-kerja-ai"],
+      ["Cara verifikasi", "/tentang?bagian=verifikasi"],
+      ["AI yang bertanggung jawab", "/tentang?bagian=ai-bertanggung-jawab"],
     ],
   },
 ];
