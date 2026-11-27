@@ -47,9 +47,9 @@ Legend: `[ ]` todo · `[~]` in progress · `[x]` done
 | 18  | Write Review         | `/akun/ulasan/tulis`                          | [x]    |
 | 19  | My Reviews           | `/akun/ulasan`                                | [x]    |
 | 20  | Settings             | `/akun/pengaturan`                            | [x]    |
-| 21  | About AI Search      | `/tentang?bagian=cara-kerja-ai`               | [x]    |
-| 22  | About Verification   | `/tentang?bagian=verifikasi`                  | [x]    |
-| 23  | About Responsible AI | `/tentang?bagian=ai-bertanggung-jawab`        | [x]    |
+| 21  | About AI Search      | `/tentang`                                    | [x]    |
+| 22  | About Verification   | `/tentang/verifikasi`                         | [x]    |
+| 23  | About Responsible AI | `/tentang/ai-bertanggung-jawab`               | [x]    |
 | 24  | Owner Inbox          | `/pemilik/pesan`                              | [x]    |
 | 25  | Owner Calendar       | `/pemilik/jadwal`                             | [x]    |
 | 26  | Listing Editor       | `/pemilik/listing/edit`                       | [x]    |

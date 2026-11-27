@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Logo } from "@/components/site-header";
 
@@ -22,9 +23,9 @@ const columns = [
   {
     title: "Tentang",
     links: [
-      ["Cara kerja AI", "/tentang?bagian=cara-kerja-ai"],
-      ["Cara verifikasi", "/tentang?bagian=verifikasi"],
-      ["AI yang bertanggung jawab", "/tentang?bagian=ai-bertanggung-jawab"],
+      ["Cara kerja AI", "/tentang"],
+      ["Cara verifikasi", "/tentang/verifikasi"],
+      ["AI yang bertanggung jawab", "/tentang/ai-bertanggung-jawab"],
     ],
   },
 ];
@@ -38,12 +39,9 @@ export function SiteFooter({ roofline = false }: { roofline?: boolean }) {
           aria-hidden
           className="pointer-events-none absolute inset-x-0 bottom-full h-[200px] overflow-hidden"
         >
-          {/* eslint-disable-next-line @next/next/no-img-element -- decorative strip */}
-          <img
-            src="/images/roofline.png"
-            alt=""
-            className="absolute -bottom-40 h-[480px] w-full object-cover opacity-14 mix-blend-multiply"
-          />
+          <div className="absolute inset-x-0 -bottom-40 h-[480px] opacity-14 mix-blend-multiply">
+            <Image src="/images/roofline.png" alt="" fill sizes="100vw" className="object-cover" />
+          </div>
         </div>
       )}
       <div className="flex items-start justify-between">
