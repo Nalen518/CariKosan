@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import {
   Check,
   Info,
@@ -16,7 +17,7 @@ import { buttonVariants } from "@/components/ui/button";
 
 // Figma 07 Owner Listings. FR-OWN-03 ("Pending Review"), FR-OWN-04 (re-moderation note),
 // FR-OWN-05 (activate/deactivate + rejection note), FR-VER-09 (status banner). API OWN-01, OWN-06.
-// Mockup: Figma rooms; Edit / Tambah kamar open the Listing Editor (Figma 26, later phase).
+// Mockup: Figma rooms; Edit / Tambah kamar open the Listing Editor (Figma 26).
 export const metadata: Metadata = { title: "Kos Saya" };
 
 const units = [
@@ -94,10 +95,10 @@ export default function Page() {
           <h1 className="text-ink text-4xl leading-11 font-bold tracking-[-0.5px]">Kos saya</h1>
           <p className="text-ink-soft text-sm">Kos Melati Sagan, Jl. Sagan Kidul</p>
         </div>
-        <button type="button" className={buttonVariants({ size: "lg" })}>
+        <Link href="/pemilik/listing/edit" className={buttonVariants({ size: "lg" })}>
           <Plus aria-hidden />
           Tambah kamar
-        </button>
+        </Link>
       </div>
 
       <div className="bg-sogan-subtle flex gap-3 rounded-md px-4 py-3 text-sm">
@@ -165,16 +166,22 @@ export default function Page() {
                 <td className="pr-5">
                   <div className="flex justify-end gap-1">
                     {u.status === "rejected" ? (
-                      <button type="button" className={buttonVariants({ variant: "outline" })}>
+                      <Link
+                        href="/pemilik/listing/edit"
+                        className={buttonVariants({ variant: "outline" })}
+                      >
                         <Upload aria-hidden />
                         Upload ulang
-                      </button>
+                      </Link>
                     ) : (
-                      <button type="button" className={buttonVariants({ variant: "outline" })}>
+                      <Link
+                        href="/pemilik/listing/edit"
+                        className={buttonVariants({ variant: "outline" })}
+                      >
                         <Pencil aria-hidden />
                         Edit
                         <span className="sr-only"> {u.name}</span>
-                      </button>
+                      </Link>
                     )}
                     <button type="button" className={buttonVariants({ variant: "ghost" })}>
                       {u.status === "inactive" ? "Aktifkan" : "Nonaktifkan"}
