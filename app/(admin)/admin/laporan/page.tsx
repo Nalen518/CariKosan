@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Info, ShieldWarning, User, X } from "@phosphor-icons/react/dist/ssr";
-import { FilterPills, NoteField, PageTitle, panel, row, rowActive } from "@/components/admin-parts";
+import { FilterPills, NoteField, PageTitle, panel, row } from "@/components/admin-parts";
 import { ConsoleShell } from "@/components/console-shell";
 import { StatusBadge } from "@/components/status-badge";
 import { buttonVariants } from "@/components/ui/button";
@@ -57,7 +57,7 @@ export default function Page() {
               <button
                 type="button"
                 aria-current={i === SELECTED ? "true" : undefined}
-                className={`${row} ${i === SELECTED ? rowActive : ""}`}
+                className={row}
               >
                 <span className="bg-placeholder h-11 w-14 shrink-0 rounded-[8px]" />
                 <span className="flex flex-1 flex-col gap-0.5">

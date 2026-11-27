@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Check, ShieldCheck, X } from "@phosphor-icons/react/dist/ssr";
-import { NoteField, PageTitle, panel, row, rowActive } from "@/components/admin-parts";
+import { NoteField, PageTitle, panel, row } from "@/components/admin-parts";
 import { ConsoleShell } from "@/components/console-shell";
 import { rupiah } from "@/components/listing-card";
 import { StatusBadge } from "@/components/status-badge";
@@ -35,11 +35,7 @@ export default function Page() {
         <ul className="bg-background flex-1 overflow-hidden rounded-lg border">
           {queue.map((q, i) => (
             <li key={q.name}>
-              <button
-                type="button"
-                aria-current={i === 0 ? "true" : undefined}
-                className={`${row} ${i === 0 ? rowActive : ""}`}
-              >
+              <button type="button" aria-current={i === 0 ? "true" : undefined} className={row}>
                 <span className="bg-placeholder h-11 w-14 shrink-0 rounded-[8px]" />
                 <span className="flex flex-col gap-0.5">
                   <span className="text-ink text-sm font-semibold">{q.name}</span>
