@@ -1,6 +1,6 @@
-# shortcut: unpinned for the scaffold; pin exact versions (pip freeze) once OCR is implemented.
-fastapi
-uvicorn[standard]
-httpx
-paddleocr
-paddlepaddle
+# Pinned (verified together with the KTP parser tests and a live extract run).
+fastapi==0.165.0
+uvicorn[standard]==0.55.0
+httpx==0.29.0
+paddleocr==3.7.0
+paddlepaddle==3.3.1
