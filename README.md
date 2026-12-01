@@ -64,3 +64,14 @@ export const GET = withApi(async (req: Request) => {
   return Response.json(await someService.list(query));
 });
 ```
+
+## Scheduled jobs (JOB-01…04)
+
+Supabase `pg_cron` + `pg_net` call `/api/v1/internal/jobs/*` (migration `20261129001200_cron.sql`). The app URL and the cron secret are read from Supabase Vault, so no secret is in the repo. Until both are set the calls are skipped. Set them once per environment in the Supabase SQL editor:
+
+```sql
+select vault.create_secret('https://<app domain>', 'app_base_url');
+select vault.create_secret('<same value as CRON_SECRET>', 'cron_secret');
+```
+
+The OCR service (`services/ocr/`) is deployed separately; see its README.
