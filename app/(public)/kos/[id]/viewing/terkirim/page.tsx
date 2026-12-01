@@ -15,10 +15,10 @@ const next = [
   "Datang sesuai jadwal, bisa atur ulang kalau berhalangan",
 ];
 
-export default function Page() {
+export default function Page(props: PageProps<"/kos/[id]/viewing/terkirim">) {
   return (
     <>
-      <ListingDetail />
+      <ListingDetail params={props.params} searchParams={props.searchParams} />
       <div className="fixed inset-0 z-50 grid place-items-center">
         <Link
           href={`/kos/${id}`}

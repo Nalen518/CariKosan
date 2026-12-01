@@ -45,6 +45,11 @@ export async function requestClient(req: Request): Promise<{ db: Db; token: stri
   return { db: (await createSessionClient()) as unknown as Db, token: null };
 }
 
+/** Session client for Server Components (RSC → services, IA v2 §1). RLS applies as the visitor. */
+export async function sessionDb(): Promise<Db> {
+  return (await createSessionClient()) as unknown as Db;
+}
+
 /** Typed service-role client. Bypasses RLS: only where the contract allows (§1.2), after role checks. */
 export function adminDb(): Db {
   return createAdminClient() as unknown as Db;

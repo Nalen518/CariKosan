@@ -29,10 +29,10 @@ const reasons = [
   { value: "other", title: "Lainnya" },
 ];
 
-export default function Page() {
+export default function Page(props: PageProps<"/kos/[id]/lapor">) {
   return (
     <>
-      <ListingDetail />
+      <ListingDetail params={props.params} searchParams={props.searchParams} />
       <Drawer label="Laporkan listing" closeHref={`/kos/${id}`}>
         <p className="text-ink-soft -mt-3.5 text-sm">
           Laporanmu masuk ke tim kami saat itu juga. Pemilik nggak tahu siapa yang melapor.

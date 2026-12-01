@@ -32,10 +32,10 @@ const slots = [
 const option =
   "border-border-strong bg-background text-ink has-checked:border-primary has-checked:bg-primary has-focus-visible:ring-ring flex cursor-pointer items-center justify-center rounded-md border has-checked:text-white has-focus-visible:ring-2";
 
-export default function Page() {
+export default function Page(props: PageProps<"/kos/[id]/viewing">) {
   return (
     <>
-      <ListingDetail />
+      <ListingDetail params={props.params} searchParams={props.searchParams} />
       <Drawer label="Ajukan viewing" closeHref={`/kos/${id}`}>
         <div className="bg-cream flex items-center gap-3 rounded-[12px] p-3">
           <span className="bg-placeholder size-14 rounded-[8px]" />

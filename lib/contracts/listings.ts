@@ -132,6 +132,10 @@ export const REQUIRED_FOR_SUBMIT = [
   "rules",
 ] as const;
 
+/** Fees that can be included in the rent (PriceBreakdown keys). */
+export const FEE_KEYS = ["electricity", "water", "wifi", "cleaning"] as const;
+export type FeeKey = (typeof FEE_KEYS)[number];
+
 export type ListingCard = {
   id: string;
   title: string;
@@ -144,6 +148,9 @@ export type ListingCard = {
   ownerVerified: boolean;
   rating: { average: number | null; count: number };
   availableRooms: number;
+  facilities: Facility[];
+  /** Fees with mode "included", for the card note "Udah termasuk …" (added 1 Dec 2026). */
+  includedFees: FeeKey[];
 };
 
 export type ListingDetail = Omit<ListingCard, "price"> & {

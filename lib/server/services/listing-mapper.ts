@@ -1,13 +1,15 @@
 import "server-only";
 import { publicEnv } from "@/lib/env";
-import type {
-  Facility,
-  Fee,
-  HouseRules,
-  ListingCard,
-  ListingDetail,
-  OwnerListing,
-  PriceBreakdown,
+import {
+  FEE_KEYS,
+  type FeeKey,
+  type Facility,
+  type Fee,
+  type HouseRules,
+  type ListingCard,
+  type ListingDetail,
+  type OwnerListing,
+  type PriceBreakdown,
 } from "@/lib/contracts/listings";
 import type { Tables } from "@/lib/supabase/database.types";
 
@@ -94,7 +96,20 @@ export function toCard(r: ListingRow, distanceKm: number | null = null): Listing
     ownerVerified: r.owner_verified ?? false,
     rating: rating(r),
     availableRooms: r.available_rooms!,
+    facilities: (r.facilities ?? []) as Facility[],
+    includedFees: includedFees(r),
   };
+}
+
+/** Fee keys whose mode is "included" (part of the rent), in PriceBreakdown order. */
+export function includedFees(r: ListingRow): FeeKey[] {
+  const modes: Record<FeeKey, Fee["mode"] | null> = {
+    electricity: r.electricity_mode,
+    water: r.water_mode,
+    wifi: r.wifi_mode,
+    cleaning: r.cleaning_mode,
+  };
+  return FEE_KEYS.filter((k) => modes[k] === "included");
 }
 
 const nearby = (d: CampusDistance[]) =>

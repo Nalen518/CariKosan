@@ -3,132 +3,57 @@ import { Reveal } from "@/components/motion";
 import Link from "next/link";
 import { Suspense } from "react";
 import {
-  CaretDown,
+  CaretLeft,
   CaretRight,
   Check,
   List,
-  MapPin,
   MapTrifold,
   SlidersHorizontal,
-  Star,
 } from "@phosphor-icons/react/dist/ssr";
-import { ListingCard, type ListingCardProps } from "@/components/listing-card";
-import { rupiah } from "@/lib/pricing";
+import { ListingCard, toCardProps } from "@/components/listing-card";
 import { SiteHeader } from "@/components/site-header";
+import { Alert } from "@/components/alert";
 import { buttonVariants } from "@/components/ui/button";
+import {
+  listingSearchQuerySchema,
+  type Facility,
+  type ListingCard as ApiListingCard,
+} from "@/lib/contracts/listings";
+import type { Paginated } from "@/lib/contracts/common";
+import { FACILITY_LABELS, GENDER_LABELS, formatKm } from "@/lib/listing-labels";
+import { rupiah } from "@/lib/pricing";
+import { toListingQuery, toQueryString } from "@/lib/search-params";
+import { sessionDb } from "@/lib/server/auth";
+import { ApiError } from "@/lib/server/http";
+import { searchListings } from "@/lib/server/services/listings";
+import { listCampuses, type Campus } from "@/lib/server/services/reference";
+import { FilterForm, ResetButton, SortSelect } from "./filter-form";
+import { KosMapLoader } from "./kos-map-loader";
 
 // Figma 11 Filter Search + 12 Map View (?view=peta). FR-FLT-01/02 (filters, AND), FR-FLT-03 (state in URL),
-// FR-FLT-04 (map), FR-FLT-05 (sort), FR-FLT-06 (labelled, keyboard controls), UI-3. API LST-01, LST-03.
-// Mockup: Figma results; the map stays blank (decided 18 Nov 2026).
-// Campus is a single choice per LST-01 campusId (decided 19 Nov 2026; Figma showed checkboxes).
+// FR-FLT-04 (map), FR-FLT-05 (sort), FR-FLT-06 (labelled, keyboard controls), UI-3. API LST-01, LST-03, REF-01.
+// Campus is a single choice per LST-01 campusId (decided 19 Nov 2026); options are the UGM faculties
+// from REF-01 (decided 1 Dec 2026, no per-campus counts in the API).
 export const metadata: Metadata = { title: "Cari Kos" };
 
-const note = "Udah termasuk listrik, air, WiFi";
-const results: ListingCardProps[] = [
-  {
-    id: "kos-melati-sagan",
-    name: "Kos Melati Sagan",
-    kind: "Kos Putri",
-    location: "Sagan, 1,2 km dari FT UGM",
-    facilities: "WiFi, dapur, kamar mandi dalam",
-    rating: 4.7,
-    reviewCount: 18,
-    monthlyTotal: 1450000,
-    includedNote: note,
-  },
-  {
-    id: "kos-bu-ratmi",
-    name: "Kos Bu Ratmi",
-    kind: "Kos Putri",
-    location: "Pogung Baru, 1,4 km dari FT UGM",
-    facilities: "WiFi, dapur bersama",
-    rating: 4.6,
-    reviewCount: 14,
-    monthlyTotal: 1300000,
-    includedNote: note,
-  },
-  {
-    id: "wisma-asri-karangwuni",
-    name: "Wisma Asri Karangwuni",
-    kind: "Kos Putri",
-    location: "Karangwuni, 1,7 km dari FT UGM",
-    facilities: "WiFi, dapur, parkir motor",
-    rating: 4.4,
-    reviewCount: 21,
-    monthlyTotal: 1150000,
-    includedNote: note,
-  },
-  {
-    id: "kos-seruni-pogung",
-    name: "Kos Seruni Pogung",
-    kind: "Kos Putri",
-    location: "Pogung Lor, 1,0 km dari FT UGM",
-    facilities: "WiFi, dapur, parkir motor",
-    rating: 4.6,
-    reviewCount: 7,
-    monthlyTotal: 1350000,
-    includedNote: note,
-  },
-  {
-    id: "kos-dahlia-blimbingsari",
-    name: "Kos Dahlia Blimbingsari",
-    kind: "Kos Putri",
-    location: "Blimbingsari, 1,9 km dari FT UGM",
-    facilities: "WiFi, dapur, laundry",
-    rating: 4.5,
-    reviewCount: 8,
-    monthlyTotal: 1400000,
-    includedNote: note,
-  },
-  {
-    id: "kos-teratai-sendowo",
-    name: "Kos Teratai Sendowo",
-    kind: "Kos Putri",
-    location: "Sendowo, 900 m dari FT UGM",
-    facilities: "WiFi, dapur, KM dalam",
-    rating: 4.4,
-    reviewCount: 6,
-    monthlyTotal: 1500000,
-    includedNote: note,
-  },
+const PAGE_SIZE = 12;
+
+/** Figma filter set (Fasilitas group). */
+const FILTER_FACILITIES: Facility[] = [
+  "kamar_mandi_dalam",
+  "wifi",
+  "parkir_motor",
+  "ac",
+  "laundry",
 ];
 
-const mapList = [
-  {
-    id: "kos-melati-sagan",
-    name: "Kos Melati Sagan",
-    place: "Sagan, 1,2 km dari FT UGM",
-    price: 1450000,
-    rating: "4,7",
-  },
-  {
-    id: "kos-bu-ratmi",
-    name: "Kos Bu Ratmi",
-    place: "Pogung Baru, 1,4 km",
-    price: 1300000,
-    rating: "4,6",
-  },
-  {
-    id: "kos-seruni-pogung",
-    name: "Kos Seruni Pogung",
-    place: "Pogung Lor, 1,0 km",
-    price: 1350000,
-    rating: "4,6",
-  },
-  {
-    id: "wisma-asri-karangwuni",
-    name: "Wisma Asri Karangwuni",
-    place: "Karangwuni, 1,7 km",
-    price: 1150000,
-    rating: "4,4",
-  },
-  {
-    id: "kos-teratai-sendowo",
-    name: "Kos Teratai Sendowo",
-    place: "Sendowo, 900 m",
-    price: 1500000,
-    rating: "4,4",
-  },
+const SORTS = [
+  { value: "", label: "Paling relevan" },
+  { value: "distance", label: "Paling dekat" },
+  { value: "monthlyTotal", label: "Termurah" },
+  { value: "-monthlyTotal", label: "Termahal" },
+  { value: "-rating", label: "Rating tertinggi" },
+  { value: "-updatedAt", label: "Terbaru" },
 ];
 
 const chipBase =
@@ -138,6 +63,10 @@ const chipOn = "border-primary bg-brand-subtle text-primary";
 // radio chip: checked state styled from the hidden input
 const radioChip = `${chipBase} ${chipOff} has-checked:border-primary has-checked:bg-brand-subtle has-checked:text-primary has-focus-visible:ring-2 has-focus-visible:ring-ring`;
 const checkbox = "accent-primary size-5 shrink-0 cursor-pointer";
+const field =
+  "border-border-strong focus-within:border-ring text-ink flex h-10 items-center rounded-md border px-3 text-sm";
+
+type Query = Record<string, string>;
 
 function RadioChip({
   name,
@@ -163,160 +92,237 @@ function FilterCheckbox({
   name,
   value,
   label,
-  count,
   checked,
-  type = "checkbox",
 }: {
-  type?: "checkbox" | "radio";
   name: string;
   value: string;
   label: string;
-  count?: number;
   checked?: boolean;
 }) {
   return (
     <label className="text-ink flex cursor-pointer items-center gap-2.5 text-sm">
-      <input type={type} name={name} value={value} defaultChecked={checked} className={checkbox} />
+      <input
+        type="checkbox"
+        name={name}
+        value={value}
+        defaultChecked={checked}
+        className={checkbox}
+      />
       <span className="flex-1">{label}</span>
-      {count !== undefined && <span className="text-muted-foreground text-xs">{count}</span>}
     </label>
   );
 }
 
-function FilterView() {
+const money = (v?: string) => (v ? Number(v).toLocaleString("id-ID") : "");
+
+function FilterPanel({ query, campuses }: { query: Query; campuses: Campus[] }) {
+  const facilities = new Set(query.facilities?.split(",") ?? []);
+  return (
+    <FilterForm className="peer bg-background flex w-[320px] shrink-0 flex-col gap-6 rounded-lg border p-6">
+      <div className="flex items-center justify-between">
+        <h2 className="text-ink text-xl leading-7 font-semibold">Filter</h2>
+        <ResetButton className={buttonVariants({ variant: "ghost" })} />
+      </div>
+
+      <fieldset className="flex flex-col gap-3">
+        <legend className="text-ink mb-3 text-sm font-semibold">Tipe kos</legend>
+        <div className="flex flex-wrap gap-2">
+          <RadioChip name="gender" value="" label="Semua" checked={!query.gender} />
+          <RadioChip name="gender" value="putri" label="Putri" checked={query.gender === "putri"} />
+          <RadioChip name="gender" value="putra" label="Putra" checked={query.gender === "putra"} />
+          <RadioChip
+            name="gender"
+            value="campur"
+            label="Campur"
+            checked={query.gender === "campur"}
+          />
+        </div>
+      </fieldset>
+
+      <fieldset className="flex flex-col gap-3">
+        <legend className="text-ink mb-3 text-sm font-semibold">Harga all-in per bulan</legend>
+        <div className="flex gap-2">
+          {[
+            ["priceMin", "Harga minimum", "Min"],
+            ["priceMax", "Harga maksimum", "Maks"],
+          ].map(([name, label, placeholder]) => (
+            <label key={name} className={`${field} flex-1`}>
+              <span aria-hidden>Rp</span>
+              <span className="sr-only">{label}</span>
+              <input
+                name={name}
+                inputMode="numeric"
+                placeholder={placeholder}
+                defaultValue={money(query[name])}
+                className="w-full min-w-0 pl-1 outline-none"
+              />
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <fieldset className="flex flex-col gap-3">
+        <legend className="text-ink mb-3 text-sm font-semibold">Dekat kampus</legend>
+        <label className={field}>
+          <span className="sr-only">Kampus</span>
+          <select
+            name="campusId"
+            defaultValue={query.campusId ?? ""}
+            className="w-full cursor-pointer bg-transparent outline-none"
+          >
+            <option value="">Semua kampus</option>
+            {campuses.map((c) => (
+              <option key={c.id} value={c.id} title={c.name}>
+                {c.shortName}
+              </option>
+            ))}
+          </select>
+        </label>
+      </fieldset>
+
+      <fieldset className="flex flex-col gap-3" disabled={!query.campusId}>
+        <legend className="text-ink mb-3 text-sm font-semibold">Jarak maksimal</legend>
+        <div className="flex flex-wrap gap-2">
+          <RadioChip name="maxDistanceKm" value="" label="Semua" checked={!query.maxDistanceKm} />
+          {["1", "2", "3"].map((km) => (
+            <RadioChip
+              key={km}
+              name="maxDistanceKm"
+              value={km}
+              label={`${km} km`}
+              checked={query.maxDistanceKm === km}
+            />
+          ))}
+        </div>
+        {!query.campusId && (
+          <p className="text-muted-foreground text-xs">Pilih kampus dulu buat pakai jarak.</p>
+        )}
+      </fieldset>
+
+      <fieldset className="flex flex-col gap-3">
+        <legend className="text-ink mb-3 text-sm font-semibold">Fasilitas</legend>
+        <FilterCheckbox
+          name="cookingAllowed"
+          value="true"
+          label="Boleh masak"
+          checked={query.cookingAllowed === "true"}
+        />
+        {FILTER_FACILITIES.map((f) => (
+          <FilterCheckbox
+            key={f}
+            name="facilities"
+            value={f}
+            label={FACILITY_LABELS[f]}
+            checked={facilities.has(f)}
+          />
+        ))}
+      </fieldset>
+
+      <fieldset className="flex flex-col gap-3">
+        <legend className="text-ink mb-3 text-sm font-semibold">Pemilik</legend>
+        <FilterCheckbox
+          name="verifiedOnly"
+          value="true"
+          label="Cuma yang terverifikasi"
+          checked={query.verifiedOnly === "true"}
+        />
+      </fieldset>
+    </FilterForm>
+  );
+}
+
+function Pagination({ query, page, total }: { query: Query; page: number; total: number }) {
+  const pages = Math.ceil(total / PAGE_SIZE);
+  if (pages <= 1) return null;
+  const href = (n: number) => `/kos${toQueryString({ ...query, page: String(n) })}`;
+  const from = Math.max(1, Math.min(page - 2, pages - 4));
+  const numbers = Array.from({ length: Math.min(5, pages) }, (_, i) => from + i);
+  return (
+    <nav aria-label="Halaman" className="flex items-center gap-2">
+      {page > 1 && (
+        <Link href={href(page - 1)} className={buttonVariants({ variant: "ghost" })}>
+          <CaretLeft aria-hidden />
+          Sebelumnya
+        </Link>
+      )}
+      {numbers.map((n) =>
+        n === page ? (
+          <span key={n} aria-current="page" className={`${chipBase} ${chipOn}`}>
+            <Check size={16} aria-hidden />
+            {n}
+          </span>
+        ) : (
+          <Link key={n} href={href(n)} className={`${chipBase} ${chipOff}`}>
+            {n}
+          </Link>
+        ),
+      )}
+      {page < pages && (
+        <Link href={href(page + 1)} className={buttonVariants({ variant: "ghost" })}>
+          <CaretRight aria-hidden />
+          Berikutnya
+        </Link>
+      )}
+    </nav>
+  );
+}
+
+function FilterView({
+  query,
+  campuses,
+  result,
+  invalid,
+}: {
+  query: Query;
+  campuses: Campus[];
+  result: Paginated<ApiListingCard>;
+  invalid: boolean;
+}) {
+  const campus = campuses.find((c) => c.id === query.campusId);
+  const sorts = SORTS.filter((s) => s.value !== "distance" || campus);
+  const { page: _page, ...withoutPage } = query; // eslint-disable-line @typescript-eslint/no-unused-vars
   return (
     <main className="mx-auto flex w-full max-w-[1440px] items-start gap-8 px-20 pt-6 pb-16">
-      {/* FR-FLT-03: a GET form keeps the filters in the URL. shortcut: submits on Enter; live update comes with LST-01 */}
-      <form
-        action="/kos"
-        aria-label="Filter"
-        className="bg-background flex w-[320px] shrink-0 flex-col gap-6 rounded-lg border p-6"
-      >
-        <div className="flex items-center justify-between">
-          <h2 className="text-ink text-xl leading-7 font-semibold">Filter</h2>
-          <Link href="/kos" className={buttonVariants({ variant: "ghost" })}>
-            Reset
-          </Link>
-        </div>
+      <FilterPanel query={query} campuses={campuses} />
 
-        <fieldset className="flex flex-col gap-3">
-          <legend className="text-ink mb-3 text-sm font-semibold">Tipe kos</legend>
-          <div className="flex gap-2">
-            <RadioChip name="gender" value="putri" label="Putri" checked />
-            <RadioChip name="gender" value="putra" label="Putra" />
-            <RadioChip name="gender" value="campur" label="Campur" />
-          </div>
-        </fieldset>
-
-        <fieldset className="flex flex-col gap-3">
-          <legend className="text-ink mb-3 text-sm font-semibold">Harga all-in per bulan</legend>
-          <div className="flex gap-2">
-            {[
-              ["priceMin", "Harga minimum", "800.000"],
-              ["priceMax", "Harga maksimum", "1.500.000"],
-            ].map(([name, label, value]) => (
-              <label
-                key={name}
-                className="border-border-strong focus-within:border-ring text-ink flex h-10 flex-1 items-center rounded-md border px-3 text-sm"
-              >
-                <span aria-hidden>Rp</span>
-                <span className="sr-only">{label}</span>
-                <input
-                  name={name}
-                  inputMode="numeric"
-                  defaultValue={value}
-                  className="w-full min-w-0 outline-none"
-                />
-              </label>
-            ))}
-          </div>
-          {/* shortcut: static slider visual from Figma; the two inputs above are the real control */}
-          <div aria-hidden className="relative h-5">
-            <span className="bg-muted absolute inset-x-0 top-2 h-1 rounded-[2px]" />
-            <span className="bg-primary absolute top-2 left-10 h-1 w-[130px]" />
-            <span className="border-primary bg-background absolute top-px left-8 size-[18px] rounded-full border-2" />
-            <span className="border-primary bg-background absolute top-px left-[162px] size-[18px] rounded-full border-2" />
-          </div>
-        </fieldset>
-
-        <fieldset className="flex flex-col gap-3">
-          <legend className="text-ink mb-3 text-sm font-semibold">Dekat kampus</legend>
-          <FilterCheckbox
-            type="radio"
-            name="campusId"
-            value="ugm"
-            label="UGM"
-            count={412}
-            checked
-          />
-          <FilterCheckbox type="radio" name="campusId" value="uny" label="UNY" count={186} />
-          <FilterCheckbox type="radio" name="campusId" value="uii" label="UII" count={97} />
-          <FilterCheckbox
-            type="radio"
-            name="campusId"
-            value="uin-suka"
-            label="UIN Sunan Kalijaga"
-            count={134}
-          />
-        </fieldset>
-
-        <fieldset className="flex flex-col gap-3">
-          <legend className="text-ink mb-3 text-sm font-semibold">Jarak maksimal</legend>
-          <div className="flex gap-2">
-            <RadioChip name="maxDistanceKm" value="1" label="1 km" />
-            <RadioChip name="maxDistanceKm" value="2" label="2 km" checked />
-            <RadioChip name="maxDistanceKm" value="3" label="3 km" />
-          </div>
-        </fieldset>
-
-        <fieldset className="flex flex-col gap-3">
-          <legend className="text-ink mb-3 text-sm font-semibold">Fasilitas</legend>
-          <FilterCheckbox name="cookingAllowed" value="true" label="Boleh masak" checked />
-          <FilterCheckbox name="facilities" value="kamar_mandi_dalam" label="Kamar mandi dalam" />
-          <FilterCheckbox name="facilities" value="wifi" label="WiFi" checked />
-          <FilterCheckbox name="facilities" value="parkir_motor" label="Parkir motor" />
-          <FilterCheckbox name="facilities" value="ac" label="AC" />
-          <FilterCheckbox name="facilities" value="laundry" label="Laundry" />
-        </fieldset>
-
-        <fieldset className="flex flex-col gap-3">
-          <legend className="text-ink mb-3 text-sm font-semibold">Pemilik</legend>
-          <FilterCheckbox
-            name="verifiedOnly"
-            value="true"
-            label="Cuma yang terverifikasi"
-            checked
-          />
-        </fieldset>
-      </form>
-
-      <section className="flex w-[928px] flex-col gap-5">
+      {/* Dimmed while the filter form is applying a change (FilterForm sets aria-busy). */}
+      <section className="flex w-[928px] flex-col gap-5 transition-opacity peer-aria-busy:pointer-events-none peer-aria-busy:opacity-50">
         <div className="flex items-center justify-between">
           <div className="flex flex-col gap-1">
             <h1 className="text-ink text-[28px] leading-9 font-bold tracking-[-0.25px]">
-              24 kos ditemukan
+              {result.total} kos ditemukan
             </h1>
             <p className="text-ink-soft text-sm">Hasil langsung berubah saat filter diganti.</p>
           </div>
           <div className="flex gap-2">
-            <button type="button" className={buttonVariants({ variant: "outline" })}>
-              <CaretDown aria-hidden />
-              Paling dekat
-            </button>
+            <SortSelect
+              value={query.sort ?? ""}
+              options={sorts}
+              className={buttonVariants({ variant: "outline" })}
+            />
             <Link
-              href="/kos"
+              href={`/kos${toQueryString(query)}`}
               aria-current="page"
               className={buttonVariants({ variant: "outline" })}
             >
               <List aria-hidden />
               Daftar
             </Link>
-            <Link href="/kos?view=peta" className={buttonVariants({ variant: "ghost" })}>
+            <Link
+              href={`/kos${toQueryString({ ...withoutPage, view: "peta" })}`}
+              className={buttonVariants({ variant: "ghost" })}
+            >
               <MapTrifold aria-hidden />
               Peta
             </Link>
           </div>
         </div>
+
+        {invalid && (
+          <Alert tone="warning" title="Sebagian filter di alamat halaman nggak valid">
+            Filternya kami abaikan. Atur ulang lewat panel Filter.
+          </Alert>
+        )}
 
         <div className="bg-background flex items-center gap-3 rounded-[12px] border py-3 pr-3 pl-4">
           {/* eslint-disable-next-line @next/next/no-img-element -- Figma "chat-ai" icon */}
@@ -329,117 +335,121 @@ function FilterView() {
           </Link>
         </div>
 
-        <Reveal className="grid grid-cols-3 gap-5">
-          {results.map((l) => (
-            <ListingCard key={l.id} {...l} />
-          ))}
-        </Reveal>
+        {result.data.length ? (
+          <Reveal className="grid grid-cols-3 gap-5">
+            {result.data.map((l) => (
+              <ListingCard key={l.id} {...toCardProps(l, campus?.shortName)} />
+            ))}
+          </Reveal>
+        ) : (
+          <div className="bg-background flex flex-col items-center gap-2 rounded-lg border px-6 py-16 text-center">
+            <p className="text-ink font-semibold">Belum ada kos yang cocok</p>
+            <p className="text-ink-soft text-sm">
+              Coba longgarkan filter, misalnya naikkan harga maksimum atau hapus beberapa fasilitas.
+            </p>
+          </div>
+        )}
 
-        <nav aria-label="Halaman" className="flex items-center gap-2">
-          {[1, 2, 3, 4].map((n) =>
-            n === 1 ? (
-              <span key={n} aria-current="page" className={`${chipBase} ${chipOn}`}>
-                <Check size={16} aria-hidden />1
-              </span>
-            ) : (
-              <Link key={n} href={`/kos?page=${n}`} className={`${chipBase} ${chipOff}`}>
-                {n}
-              </Link>
-            ),
-          )}
-          <Link href="/kos?page=2" className={buttonVariants({ variant: "ghost" })}>
-            <CaretRight aria-hidden />
-            Berikutnya
-          </Link>
-        </nav>
+        <Pagination query={query} page={result.page} total={result.total} />
       </section>
     </main>
   );
 }
 
-const activeFilters = ["Kos putri", "Maks Rp1,5 juta", "Dekat UGM"];
+/** Chips for the map bar, from the active filters. */
+function activeFilterLabels(query: Query, campus?: Campus): string[] {
+  const labels: string[] = [];
+  if (query.gender) labels.push(GENDER_LABELS[query.gender as keyof typeof GENDER_LABELS]);
+  if (query.priceMin) labels.push(`Min ${rupiah(Number(query.priceMin))}`);
+  if (query.priceMax) labels.push(`Maks ${rupiah(Number(query.priceMax))}`);
+  if (campus) {
+    labels.push(
+      query.maxDistanceKm
+        ? `≤ ${formatKm(Number(query.maxDistanceKm))} dari ${campus.shortName}`
+        : `Dekat ${campus.shortName}`,
+    );
+  }
+  if (query.cookingAllowed === "true") labels.push("Boleh masak");
+  for (const f of query.facilities?.split(",") ?? []) {
+    labels.push(FACILITY_LABELS[f as Facility] ?? f);
+  }
+  if (query.verifiedOnly === "true") labels.push("Terverifikasi");
+  return labels;
+}
 
-function MapView() {
+function MapView({ query, campuses }: { query: Query; campuses: Campus[] }) {
+  const campus = campuses.find((c) => c.id === query.campusId);
+  const { page: _page, sort: _sort, ...mapQuery } = query; // eslint-disable-line @typescript-eslint/no-unused-vars
   return (
     <main className="flex flex-col">
-      <div className="bg-background/70 flex items-center gap-2 border-b px-20 py-3">
-        <Link href="/kos" className={buttonVariants({ variant: "outline" })}>
+      <div className="bg-background/70 flex flex-wrap items-center gap-2 border-b px-20 py-3">
+        <Link
+          href={`/kos${toQueryString(query)}`}
+          className={buttonVariants({ variant: "outline" })}
+        >
           <SlidersHorizontal aria-hidden />
           Semua filter
         </Link>
-        {activeFilters.map((f) => (
+        {activeFilterLabels(query, campus).map((f) => (
           <span key={f} className={`${chipBase} ${chipOn}`}>
             <Check size={16} aria-hidden />
             {f}
           </span>
         ))}
-        <span className={`${chipBase} ${chipOff}`}>Boleh masak</span>
-        <span className={`${chipBase} ${chipOn}`}>
-          <Check size={16} aria-hidden />
-          Terverifikasi
-        </span>
-        <Link href="/kos" className={`${buttonVariants({ variant: "ghost" })} ml-auto`}>
+        <Link
+          href={`/kos${toQueryString(query)}`}
+          className={`${buttonVariants({ variant: "ghost" })} ml-auto`}
+        >
           <List aria-hidden />
           Daftar
         </Link>
       </div>
-      <div className="flex h-[calc(100vh-137px)] min-h-[600px]">
-        <section className="flex w-[560px] shrink-0 flex-col gap-3 overflow-y-auto pt-5 pr-6 pl-20">
-          <h1 className="text-ink text-[28px] leading-9 font-bold tracking-[-0.25px]">
-            18 kos di area peta
-          </h1>
-          <ul className="flex flex-col gap-3">
-            {mapList.map((l, i) => (
-              <li key={l.id}>
-                <Link
-                  href={`/kos/${l.id}`}
-                  className={`flex items-center gap-3.5 rounded-[14px] border p-3 ${i === 0 ? "border-primary bg-cream" : "bg-background hover:bg-muted"}`}
-                >
-                  <span className="bg-placeholder h-[76px] w-24 shrink-0 rounded-md" />
-                  <span className="flex flex-1 flex-col gap-1">
-                    <span className="text-ink font-semibold">{l.name}</span>
-                    <span className="text-ink-soft text-xs">{l.place}</span>
-                    <span className="flex items-center gap-1.5">
-                      <span className="text-ink text-sm font-semibold">{rupiah(l.price)}</span>
-                      <span className="text-muted-foreground text-xs">/bulan, all-in</span>
-                    </span>
-                  </span>
-                  <span className="text-ink flex items-center gap-1 text-sm font-semibold">
-                    <Star size={14} weight="fill" className="text-rating" aria-hidden />
-                    {l.rating}
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-        {/* Map stays blank in the mockup phase (Leaflet + OSM later, LST-03) */}
-        <div
-          role="img"
-          aria-label="Peta (belum tersedia)"
-          className="bg-placeholder relative flex-1"
-        >
-          <p className="bg-background text-ink-soft absolute top-6 left-6 flex items-center gap-2 rounded-full px-3 py-2 text-xs">
-            <MapPin size={16} aria-hidden />
-            Pin menunjukkan area, alamat persis dibagikan setelah viewing
-          </p>
-        </div>
-      </div>
+      <KosMapLoader query={mapQuery} campusShort={campus?.shortName} />
     </main>
   );
 }
 
 async function View({ searchParams }: { searchParams: PageProps<"/kos">["searchParams"] }) {
-  const { view } = await searchParams;
-  return view === "peta" ? <MapView /> : <FilterView />;
+  const raw = await searchParams;
+  const db = await sessionDb();
+  const campuses = await listCampuses(db);
+
+  let query = toListingQuery(raw);
+  let parsed = listingSearchQuerySchema.safeParse({ ...query, pageSize: String(PAGE_SIZE) });
+  let invalid = false;
+  if (!parsed.success || (query.campusId && !campuses.some((c) => c.id === query.campusId))) {
+    invalid = true;
+    query = {};
+    parsed = listingSearchQuerySchema.safeParse({ pageSize: String(PAGE_SIZE) });
+  }
+
+  if (raw.view === "peta") return <MapView query={query} campuses={campuses} />;
+
+  const { page, pageSize, ...filters } = parsed.data!;
+  let result: Paginated<ApiListingCard>;
+  try {
+    result = await searchListings(db, filters, page, pageSize);
+  } catch (err) {
+    if (!(err instanceof ApiError) || err.status !== 422) throw err;
+    invalid = true;
+    query = {};
+    result = await searchListings(db, {}, 1, PAGE_SIZE);
+  }
+  return <FilterView query={query} campuses={campuses} result={result} invalid={invalid} />;
 }
 
 export default function Page({ searchParams }: PageProps<"/kos">) {
   return (
     <div className="paper-grain bg-cream flex min-h-full flex-col">
       <SiteHeader active="/kos" />
-      {/* Cache Components: request data (searchParams) must be read inside <Suspense> */}
-      <Suspense fallback={null}>
+      {/* Cache Components: request data (searchParams, cookies) must be read inside <Suspense> */}
+      <Suspense
+        fallback={
+          <p className="text-ink-soft mx-auto w-full max-w-[1440px] px-20 pt-6 text-sm">
+            Memuat kos…
+          </p>
+        }
+      >
         <View searchParams={searchParams} />
       </Suspense>
     </div>

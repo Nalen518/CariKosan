@@ -119,6 +119,8 @@ const card = (id: string, o: Partial<ListingCard>): ListingCard => ({
   ownerVerified: false,
   rating: { average: null, count: 0 },
   availableRooms: 1,
+  facilities: [],
+  includedFees: [],
   ...o,
 });
 

@@ -173,6 +173,8 @@ interface ListingCard {
   ownerVerified: boolean;
   rating: { average: number | null; count: number }; // verified-stay reviews only
   availableRooms: number;
+  facilities: Facility[]; // card shows a short list (added 1 Dec 2026)
+  includedFees: ("electricity" | "water" | "wifi" | "cleaning")[]; // fees with mode "included", for "Udah termasuk …" (added 1 Dec 2026)
 }
 
 interface ListingDetail extends ListingCard {

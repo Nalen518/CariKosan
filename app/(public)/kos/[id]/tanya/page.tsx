@@ -19,10 +19,10 @@ const messages = [
 ];
 const quick = ["Boleh bawa motor?", "Listrik token atau ikut sewa?", "Bisa bayar per 6 bulan?"];
 
-export default function Page() {
+export default function Page(props: PageProps<"/kos/[id]/tanya">) {
   return (
     <>
-      <ListingDetail />
+      <ListingDetail params={props.params} searchParams={props.searchParams} />
       <Drawer label="Chat dengan Ibu Sri" closeHref={`/kos/${id}`} layout="bare">
         <div className="flex items-center gap-3 border-b pt-5 pr-5 pb-4 pl-6">
           <span className="bg-brand-subtle text-primary grid size-10 shrink-0 place-items-center rounded-full text-xs font-medium">
