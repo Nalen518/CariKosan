@@ -126,7 +126,8 @@ select is(
   'pending_review', 'with 3 photos the listing can be submitted');
 
 select pg_temp.act_as('11111111-0000-4000-8000-000000000004');
-select is((select count(*)::int from public.listings), 0, 'another owner cannot see a non-active listing');
+-- Scoped to the test listing so the test also holds on a seeded database.
+select is((select count(*)::int from public.listings where id = '33333333-0000-4000-8000-000000000001'), 0, 'another owner cannot see a non-active listing');
 
 -- Admin approves (service role path)
 select pg_temp.reset_role();
@@ -134,7 +135,7 @@ update public.listings set status = 'active' where id = '33333333-0000-4000-8000
 update public.listing_photos set approved = true where listing_id = '33333333-0000-4000-8000-000000000001';
 
 select pg_temp.act_as_anon();
-select is((select count(*)::int from public.listing_photos), 3, 'approved photos of an active listing are public');
+select is((select count(*)::int from public.listing_photos where listing_id = '33333333-0000-4000-8000-000000000001'), 3, 'approved photos of an active listing are public');
 
 select pg_temp.act_as('11111111-0000-4000-8000-000000000001');
 update public.listings set available_rooms = 1 where id = '33333333-0000-4000-8000-000000000001';

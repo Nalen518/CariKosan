@@ -89,6 +89,22 @@ fs.writeFileSync(
   { mode: 0o600 },
 );
 
+// Owner viewing hours (OWN-11/12, D-1: per owner). weekday 1 = Monday … 7 = Sunday.
+const days = (from, to, start, end) =>
+  Array.from({ length: to - from + 1 }, (_, i) => ({ weekday: from + i, start, end }));
+for (const [owner, slotMinutes, weekly] of [
+  ["sri", 60, days(1, 6, "09:00", "17:00")],
+  ["budi", 60, days(1, 7, "10:00", "18:00")],
+  ["rina", 30, days(1, 5, "13:00", "17:00")],
+]) {
+  must(
+    await db
+      .from("owner_availability")
+      .insert({ owner_id: ids[owner], slot_minutes: slotMinutes, weekly, blocked_dates: [] }),
+    `availability ${owner}`,
+  );
+}
+
 // ---------------------------------------------------------------------------
 // Listings
 // ---------------------------------------------------------------------------
