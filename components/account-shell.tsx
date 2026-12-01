@@ -14,7 +14,7 @@ export function AccountShell({
 }) {
   return (
     <div className="paper-grain bg-cream flex min-h-full flex-col">
-      <SiteHeader role="tenant" reminder={reminder} />
+      <SiteHeader reminder={reminder} />
       <main className="mx-auto flex w-full max-w-[1440px] flex-col gap-6 px-20 pt-8 pb-[72px]">
         <h1 className="page-title">Akun saya</h1>
         <AccountTabs active={active} />

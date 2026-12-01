@@ -9,12 +9,12 @@ import {
   IdentificationCard,
   List,
   ShieldCheck,
-  SignOut,
   SlidersHorizontal,
   User,
 } from "@phosphor-icons/react/dist/ssr";
 import type { Icon } from "@phosphor-icons/react";
 import { Logo } from "@/components/site-header";
+import { SignOutButton } from "@/components/sign-out-button";
 
 type NavItem = { href: string; label: string; icon: Icon; count?: number };
 type Console = {
@@ -106,9 +106,7 @@ export function ConsoleShell({
             <span className="text-ink text-sm font-semibold">{c.user.name}</span>
             <span className="text-muted-foreground text-xs">{c.user.role}</span>
           </div>
-          <button type="button" aria-label="Keluar" className="text-icon hover:text-ink">
-            <SignOut size={20} />
-          </button>
+          <SignOutButton iconOnly className="text-icon hover:text-ink" />
         </div>
       </aside>
       <main className={flush ? "min-w-0 flex-1" : "flex flex-1 flex-col gap-6 px-10 pt-8 pb-12"}>

@@ -65,7 +65,7 @@ const cell = "p-4 align-top";
 export default function Page() {
   return (
     <div className="paper-grain bg-cream flex min-h-full flex-col">
-      <SiteHeader active="/bandingkan" role="tenant" />
+      <SiteHeader active="/bandingkan" />
       <main className="mx-auto flex w-full max-w-[1440px] flex-col gap-6 px-20 pt-6 pb-16">
         <Link href="/cari" className={`${buttonVariants({ variant: "ghost" })} self-start`}>
           Kembali ke hasil

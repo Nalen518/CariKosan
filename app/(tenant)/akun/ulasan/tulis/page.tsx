@@ -22,7 +22,7 @@ const tips = [
 export default function Page() {
   return (
     <div className="paper-grain bg-cream flex min-h-full flex-col">
-      <SiteHeader role="tenant" />
+      <SiteHeader />
       <main className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-col gap-6 px-20 pt-6 pb-[72px]">
         <Link href="/akun/viewing" className={`${buttonVariants({ variant: "ghost" })} self-start`}>
           Kembali ke viewing saya

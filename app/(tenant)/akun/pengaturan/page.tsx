@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { Alert } from "@/components/alert";
-import { DownloadSimple, Info, SignOut, Trash } from "@phosphor-icons/react/dist/ssr";
+import { DownloadSimple, Info, Trash } from "@phosphor-icons/react/dist/ssr";
 import { AccountShell } from "@/components/account-shell";
 import { StatusBadge } from "@/components/status-badge";
+import { SignOutButton } from "@/components/sign-out-button";
 import { buttonVariants } from "@/components/ui/button";
 
 // Figma 20 Settings. FR-AUTH-04 (ME-01/02), FR-AUTH-07 download data (ME-04), FR-AUTH-08 delete (ME-05),
@@ -85,10 +86,7 @@ export default function Page() {
           <section className={card}>
             <h2 className={title}>Akun</h2>
             <div className="flex gap-3">
-              <button type="button" className={buttonVariants({ variant: "outline" })}>
-                <SignOut aria-hidden />
-                Keluar
-              </button>
+              <SignOutButton className={buttonVariants({ variant: "outline" })} />
               <button type="button" className={buttonVariants({ variant: "outline" })}>
                 <DownloadSimple aria-hidden />
                 Download data saya

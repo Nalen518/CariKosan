@@ -2,6 +2,9 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { publicEnv } from "@/lib/env";
 
+/** Member-only sections (tenant, owner console, admin console). */
+const PROTECTED = /^\/(akun|pemilik|admin)(\/|$)/;
+
 /** Refreshes the Supabase session cookie on every matched request. Called from /proxy.ts. */
 export async function updateSession(request: NextRequest) {
   const env = publicEnv();
@@ -27,6 +30,18 @@ export async function updateSession(request: NextRequest) {
   );
 
   // Must run before any route logic: it revalidates and, if needed, rotates the token.
-  await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  // Optimistic redirect (IA v2 §1): signed-out visitors of member areas go to sign-in and come back
+  // afterwards (FR-AUTH-06). Role checks still happen server-side in layouts and Route Handlers.
+  const { pathname, search } = request.nextUrl;
+  if (!user && PROTECTED.test(pathname)) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/masuk";
+    url.search = `?next=${encodeURIComponent(pathname + search)}`;
+    return NextResponse.redirect(url);
+  }
   return response;
 }
