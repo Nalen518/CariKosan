@@ -1,4 +1,5 @@
 import "server-only";
+import { connection } from "next/server";
 import { createClient as createJsClient, type SupabaseClient } from "@supabase/supabase-js";
 import { publicEnv } from "@/lib/env";
 import { ApiError } from "@/lib/server/http";
@@ -47,6 +48,9 @@ export async function requestClient(req: Request): Promise<{ db: Db; token: stri
 
 /** Session client for Server Components (RSC → services, IA v2 §1). RLS applies as the visitor. */
 export async function sessionDb(): Promise<Db> {
+  // Request-time only: the Supabase client checks token expiry with the current time, which Cache
+  // Components rejects during prerendering.
+  await connection();
   return (await createSessionClient()) as unknown as Db;
 }
 

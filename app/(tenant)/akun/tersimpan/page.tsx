@@ -1,104 +1,43 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Columns } from "@phosphor-icons/react/dist/ssr";
+import { Suspense } from "react";
 import { AccountShell } from "@/components/account-shell";
-import { ListingCard, type ListingCardProps } from "@/components/listing-card";
+import { toCardProps } from "@/components/listing-card";
 import { buttonVariants } from "@/components/ui/button";
+import { requirePageCaller } from "@/lib/server/page-auth";
+import { listFavorites } from "@/lib/server/services/favorites";
+import { SavedGrid } from "./saved-grid";
 
 // Figma 16 Saved Listings. FR-FAV-01 (saved, unsave), FR-FAV-02 (pick 2–3 to compare). API FAV-01/03, FAV-04.
 // Per SRD (decided 19 Nov 2026) no "Harga turun" / "Sisa 1 kamar" badges under the cards.
-// Mockup: Figma selection (2 of 4 picked); the compare link carries those ids.
 export const metadata: Metadata = { title: "Kos Tersimpan" };
 
-const note = "Udah termasuk listrik, air, WiFi";
-const saved: (ListingCardProps & { picked: boolean })[] = [
-  {
-    id: "kos-melati-sagan",
-    name: "Kos Melati Sagan",
-    kind: "Kos Putri",
-    location: "Sagan, 1,2 km dari FT UGM",
-    facilities: "WiFi, dapur, kamar mandi dalam",
-    rating: 4.7,
-    reviewCount: 18,
-    monthlyTotal: 1450000,
-    includedNote: note,
-    picked: true,
-  },
-  {
-    id: "kos-bu-ratmi",
-    name: "Kos Bu Ratmi",
-    kind: "Kos Putri",
-    location: "Pogung Baru, 1,4 km dari FT UGM",
-    facilities: "WiFi, dapur bersama",
-    rating: 4.6,
-    reviewCount: 14,
-    monthlyTotal: 1300000,
-    includedNote: note,
-    picked: true,
-  },
-  {
-    id: "kos-kenanga-sendowo",
-    name: "Kos Kenanga Sendowo",
-    kind: "Kos Putri",
-    location: "Sendowo, 800 m dari FT UGM",
-    facilities: "WiFi, dapur, AC",
-    rating: 4.8,
-    reviewCount: 12,
-    monthlyTotal: 1600000,
-    includedNote: note,
-    picked: false,
-  },
-  {
-    id: "wisma-asri-karangwuni",
-    name: "Wisma Asri Karangwuni",
-    kind: "Kos Putri",
-    location: "Karangwuni, 1,7 km dari FT UGM",
-    facilities: "WiFi, dapur, parkir motor",
-    rating: 4.4,
-    reviewCount: 21,
-    monthlyTotal: 1150000,
-    includedNote: note,
-    picked: false,
-  },
-];
-
-const picked = saved.filter((s) => s.picked);
+async function Saved() {
+  const caller = await requirePageCaller("/akun/tersimpan", "tenant");
+  const { data } = await listFavorites(caller, 1, 50);
+  if (!data.length) {
+    return (
+      <div className="bg-background flex flex-col items-center gap-3 rounded-lg border px-6 py-16 text-center">
+        <p className="text-ink font-semibold">Belum ada kos tersimpan</p>
+        <p className="text-ink-soft text-sm">
+          Tekan ikon hati di kartu kos buat nyimpen, nanti bisa dibandingkan di sini.
+        </p>
+        <Link href="/kos" className={buttonVariants({ variant: "outline" })}>
+          Cari kos
+        </Link>
+      </div>
+    );
+  }
+  return <SavedGrid cards={data.map((l) => toCardProps(l))} />;
+}
 
 export default function Page() {
   return (
-    <AccountShell active="/akun/tersimpan" reminder="Viewing Selasa 10.00">
-      <div className="flex items-center justify-between">
-        <div className="flex flex-col gap-1">
-          <h2 className="text-ink text-xl leading-7 font-semibold">4 kos tersimpan</h2>
-          <p className="text-ink-soft text-sm">Pilih 2 sampai 3 kos untuk dibandingkan.</p>
-        </div>
-        <Link
-          href={`/bandingkan?ids=${picked.map((s) => s.id).join(",")}`}
-          className={buttonVariants()}
-        >
-          <Columns aria-hidden />
-          Bandingkan {picked.length} kos
-        </Link>
-      </div>
-
-      <ul className="grid grid-cols-4 gap-8">
-        {saved.map(({ picked: isPicked, ...card }) => (
-          <li key={card.id} className="flex flex-col gap-2.5">
-            <ListingCard {...card} saved />
-            <label className="text-ink-soft flex cursor-pointer items-center gap-2.5 text-sm">
-              <input
-                type="checkbox"
-                name="compare"
-                value={card.id}
-                defaultChecked={isPicked}
-                className="accent-primary size-5"
-              />
-              Pilih untuk bandingkan
-              <span className="sr-only"> {card.name}</span>
-            </label>
-          </li>
-        ))}
-      </ul>
+    <AccountShell active="/akun/tersimpan">
+      {/* Cache Components: the session cookie is read inside <Suspense> */}
+      <Suspense fallback={<p className="text-ink-soft text-sm">Memuat kos tersimpan…</p>}>
+        <Saved />
+      </Suspense>
     </AccountShell>
   );
 }

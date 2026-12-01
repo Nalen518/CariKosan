@@ -2,8 +2,8 @@ import { rupiah } from "@/lib/pricing";
 import type { ListingCard as ApiListingCard } from "@/lib/contracts/listings";
 import { GENDER_LABELS, facilitySummary, includedNote, placeLine } from "@/lib/listing-labels";
 import Link from "next/link";
+import { SaveButton } from "@/components/save-button";
 import {
-  Heart,
   House,
   MapPin,
   ShieldCheck,
@@ -24,6 +24,7 @@ export type ListingCardProps = {
   includedNote?: string | null;
   coverPhotoUrl?: string | null;
   verified?: boolean;
+  /** @deprecated saved state now comes from FAV-01 (SaveButton); kept for static mockup pages. */
   saved?: boolean;
 };
 
@@ -45,7 +46,7 @@ export function toCardProps(l: ApiListingCard, campusShort?: string): ListingCar
 }
 
 // Width comes from the parent grid (Figma: 296 in a 4-col row, 400 in a 2-col row).
-export function ListingCard({ verified = true, saved = false, ...p }: ListingCardProps) {
+export function ListingCard({ verified = true, ...p }: ListingCardProps) {
   return (
     <article className="bg-card relative flex flex-col overflow-hidden rounded-lg border shadow-sm">
       <div className="bg-placeholder relative grid h-[196px] place-items-center">
@@ -75,18 +76,12 @@ export function ListingCard({ verified = true, saved = false, ...p }: ListingCar
             Belum diverifikasi
           </span>
         )}
-        <button
-          type="button"
-          aria-label={`Simpan ${p.name}`}
-          aria-pressed={saved}
+        {/* FAV-02/03; stays above the stretched card link */}
+        <SaveButton
+          listingId={p.id}
+          name={p.name}
           className="bg-background hover:bg-muted absolute top-3 right-3 z-10 grid size-9 place-items-center rounded-full shadow-sm"
-        >
-          <Heart
-            size={18}
-            weight={saved ? "fill" : "regular"}
-            className={saved ? "text-primary" : "text-icon"}
-          />
-        </button>
+        />
       </div>
       <div className="flex flex-col gap-2 p-4">
         <span className="bg-muted text-ink-soft flex w-fit items-center gap-1 rounded-full px-2 py-1 text-xs font-medium">

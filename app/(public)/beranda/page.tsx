@@ -84,7 +84,7 @@ const panelTitle = "text-ink text-xl leading-7 font-semibold";
 export default function Page() {
   return (
     <div className="paper-grain bg-background flex min-h-full flex-col">
-      <SiteHeader active="/kos" reminder="Viewing Selasa 10.00" />
+      <SiteHeader active="/kos" />
       <main>
         <section className="bg-cream flex flex-col gap-5 px-20 pt-10 pb-10">
           <h1 className="page-title">Halo Keisha, lanjut cari kos?</h1>

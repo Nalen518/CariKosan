@@ -1,146 +1,102 @@
 import type { Metadata } from "next";
 import { Alert } from "@/components/alert";
-import { DownloadSimple, Info, Trash } from "@phosphor-icons/react/dist/ssr";
+import { Suspense } from "react";
+import { Check, Info } from "@phosphor-icons/react/dist/ssr";
 import { AccountShell } from "@/components/account-shell";
 import { StatusBadge } from "@/components/status-badge";
-import { SignOutButton } from "@/components/sign-out-button";
-import { buttonVariants } from "@/components/ui/button";
+import type { MyReport } from "@/lib/contracts/reports";
+import { dateLabel } from "@/lib/format-date";
+import { adminDb } from "@/lib/server/auth";
+import { requirePageCaller } from "@/lib/server/page-auth";
+import { getMe } from "@/lib/server/services/me";
+import { myReports } from "@/lib/server/services/reports";
+import { AccountActions, NotificationSwitches, ProfileForm } from "./settings-forms";
 
 // Figma 20 Settings. FR-AUTH-04 (ME-01/02), FR-AUTH-07 download data (ME-04), FR-AUTH-08 delete (ME-05),
 // FR-NOTIF-02 email switches, FR-RPT-04 my reports (RPT-02), D-9.
 // Follows the SRD over Figma: only the three ME-02 switches, no saved-filter/navbar personalisation, and
 // no "AI chats are never saved" claim (FR-AILOG-01 logs every AI request).
+// Owners reach it from their console too; "Laporan saya" is tenant-only (RPT-02).
 export const metadata: Metadata = { title: "Pengaturan" };
-
-const switches = [
-  {
-    name: "emailViewingReminders",
-    title: "Pengingat viewing",
-    hint: "H-1 dan 2 jam sebelum jadwal",
-    on: true,
-  },
-  {
-    name: "emailReportOutcomes",
-    title: "Hasil laporan",
-    hint: "Saat laporanmu selesai ditinjau",
-    on: true,
-  },
-  {
-    name: "emailNewInquiries",
-    title: "Pesan baru",
-    hint: "Saat pemilik balas pesanmu",
-    on: false,
-  },
-];
 
 const card = "bg-background flex flex-col gap-4 rounded-lg border p-6";
 const title = "text-ink text-xl leading-7 font-semibold";
 
-const fields = [
-  { id: "name", label: "Nama", value: "Keisha Putri", help: "Pemilik cuma lihat nama tampilanmu." },
-  {
-    id: "email",
-    label: "Email",
-    value: "keisha@mail.ugm.ac.id",
-    help: "Masuk lewat Google. Ganti di akun Google-mu.",
-    disabled: true,
-  },
-  {
-    id: "phone",
-    label: "Nomor HP",
-    placeholder: "0812 xxxx xxxx",
-    help: "Nggak pernah dibagikan ke pemilik.",
-  },
-];
+const REASONS: Record<MyReport["reason"], string> = {
+  fake_photos: "Foto nggak sesuai",
+  misleading_price: "Harga menyesatkan",
+  owner_unresponsive: "Pemilik nggak bisa dihubungi",
+  other: "Lainnya",
+};
+const OUTCOMES: Record<NonNullable<MyReport["outcome"]>, string> = {
+  action_taken: "Ditindaklanjuti",
+  no_violation: "Nggak ada pelanggaran",
+  duplicate: "Sudah pernah dilaporkan",
+};
+
+async function Settings() {
+  const caller = await requirePageCaller("/akun/pengaturan");
+  const isTenant = caller.profile.role === "tenant";
+  const [me, reports] = await Promise.all([
+    getMe(caller),
+    isTenant ? myReports(caller, adminDb(), 1, 20) : null,
+  ]);
+
+  return (
+    <div className="flex items-start gap-6">
+      <div className="flex w-[628px] flex-col gap-6">
+        <ProfileForm me={me} />
+        {/* ME-05: admins cannot delete themselves via this endpoint */}
+        <AccountActions canDelete={me.role !== "admin"} />
+      </div>
+
+      <div className="flex flex-1 flex-col gap-6">
+        <NotificationSwitches prefs={me.notificationPrefs} />
+
+        {reports && (
+          <section className={card}>
+            <h2 className={title}>Laporan saya</h2>
+            {reports.data.length === 0 && (
+              <p className="text-ink-soft text-sm">Kamu belum pernah melapor.</p>
+            )}
+            {reports.data.map((r) => (
+              <div key={r.id} className="flex items-center gap-3">
+                <div className="flex flex-1 flex-col gap-0.5">
+                  <p className="text-ink text-sm font-semibold">
+                    {r.targetName ?? (r.targetType === "owner" ? "Pemilik kos" : "Listing")}
+                  </p>
+                  <p className="text-muted-foreground text-xs">
+                    {REASONS[r.reason]}, {dateLabel(r.createdAt)}
+                  </p>
+                </div>
+                {r.status === "open" ? (
+                  <StatusBadge tone="pending" icon={Info}>
+                    Sedang ditinjau
+                  </StatusBadge>
+                ) : (
+                  <StatusBadge tone="success" icon={Check}>
+                    {r.outcome ? OUTCOMES[r.outcome] : "Selesai"}
+                  </StatusBadge>
+                )}
+              </div>
+            ))}
+          </section>
+        )}
+
+        <Alert tone="info" title="Soal obrolan AI">
+          Permintaan ke AI dicatat untuk keamanan, dan nggak dipakai buat melatih model.
+        </Alert>
+      </div>
+    </div>
+  );
+}
 
 export default function Page() {
   return (
     <AccountShell active="/akun/pengaturan">
-      <div className="flex items-start gap-6">
-        <div className="flex w-[628px] flex-col gap-6">
-          <section className={card}>
-            <h2 className={title}>Profil</h2>
-            {fields.map((f) => (
-              <div key={f.id} className="flex flex-col gap-2">
-                <label htmlFor={f.id} className="text-ink text-sm font-medium">
-                  {f.label}
-                </label>
-                <input
-                  id={f.id}
-                  defaultValue={f.value}
-                  placeholder={f.placeholder}
-                  disabled={f.disabled}
-                  aria-describedby={`${f.id}-help`}
-                  className="border-border-strong text-ink disabled:bg-muted disabled:text-ink-disabled focus:border-ring h-11 rounded-md border px-3 text-sm outline-none"
-                />
-                <p id={`${f.id}-help`} className="text-muted-foreground text-xs">
-                  {f.help}
-                </p>
-              </div>
-            ))}
-            <button type="button" className={`${buttonVariants()} self-start`}>
-              Simpan perubahan
-            </button>
-          </section>
-
-          <section className={card}>
-            <h2 className={title}>Akun</h2>
-            <div className="flex gap-3">
-              <SignOutButton className={buttonVariants({ variant: "outline" })} />
-              <button type="button" className={buttonVariants({ variant: "outline" })}>
-                <DownloadSimple aria-hidden />
-                Download data saya
-              </button>
-              <button type="button" className={buttonVariants({ variant: "destructive" })}>
-                <Trash aria-hidden />
-                Hapus akun
-              </button>
-            </div>
-            <p className="text-muted-foreground text-xs">
-              Hapus akun menghapus data pribadimu. Ulasan dan pesan tetap ada dengan nama
-              &quot;Pengguna terhapus&quot;.
-            </p>
-          </section>
-        </div>
-
-        <div className="flex flex-1 flex-col gap-6">
-          <section className={card}>
-            <h2 className={title}>Notifikasi email</h2>
-            {switches.map((s) => (
-              <label key={s.name} className="flex cursor-pointer items-center gap-4">
-                <span className="flex flex-1 flex-col gap-0.5">
-                  <span className="text-ink text-sm font-semibold">{s.title}</span>
-                  <span className="text-muted-foreground text-xs">{s.hint}</span>
-                </span>
-                <input
-                  type="checkbox"
-                  role="switch"
-                  name={s.name}
-                  defaultChecked={s.on}
-                  className="bg-border checked:bg-primary focus-visible:ring-ring relative h-6 w-11 cursor-pointer appearance-none rounded-full transition-colors outline-none before:absolute before:top-[3px] before:left-[3px] before:size-[18px] before:rounded-full before:bg-white before:transition-transform checked:before:translate-x-5 focus-visible:ring-2"
-                />
-              </label>
-            ))}
-          </section>
-
-          <section className={card}>
-            <h2 className={title}>Laporan saya</h2>
-            <div className="flex items-center gap-3">
-              <div className="flex flex-1 flex-col gap-0.5">
-                <p className="text-ink text-sm font-semibold">Kos Anggrek Sagan</p>
-                <p className="text-muted-foreground text-xs">Harga menyesatkan, 2 Nov 2026</p>
-              </div>
-              <StatusBadge tone="pending" icon={Info}>
-                Sedang ditinjau
-              </StatusBadge>
-            </div>
-          </section>
-
-          <Alert tone="info" title="Soal obrolan AI">
-            Permintaan ke AI dicatat untuk keamanan, dan nggak dipakai buat melatih model.
-          </Alert>
-        </div>
-      </div>
+      <Suspense fallback={<p className="text-ink-soft text-sm">Memuat pengaturan…</p>}>
+        <Settings />
+      </Suspense>
     </AccountShell>
   );
 }

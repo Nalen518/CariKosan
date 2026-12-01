@@ -13,7 +13,6 @@ import {
   CookingPot,
   Desk,
   Flag,
-  Heart,
   LockKey,
   Lockers,
   MapPin,
@@ -34,6 +33,7 @@ import {
 import type { Icon } from "@phosphor-icons/react";
 import { feeLabel, rupiah } from "@/lib/pricing";
 import { SiteHeader } from "@/components/site-header";
+import { SaveButton } from "@/components/save-button";
 import { LocationMapLoader } from "@/components/location-map-loader";
 import { buttonVariants } from "@/components/ui/button";
 import { campusQuerySchema, type Facility, type HouseRules } from "@/lib/contracts/listings";
@@ -193,11 +193,12 @@ async function Detail({ params, searchParams }: PageProps<"/kos/[id]">) {
           </div>
         </div>
         <div className="flex gap-2">
-          {/* FAV-02/03 needs a signed-in tenant; wired with auth */}
-          <button type="button" className={buttonVariants({ variant: "outline" })}>
-            <Heart aria-hidden />
-            Simpan
-          </button>
+          <SaveButton
+            listingId={id}
+            name={listing.kosName}
+            variant="button"
+            className={buttonVariants({ variant: "outline" })}
+          />
           <Link href={`/bandingkan?ids=${id}`} className={buttonVariants({ variant: "outline" })}>
             <Columns aria-hidden />
             Bandingkan

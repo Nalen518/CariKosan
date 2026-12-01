@@ -7,6 +7,9 @@ import { Calendar, CaretDown, Heart, SquaresFour } from "@phosphor-icons/react";
 import { buttonVariants } from "@/components/ui/button";
 import { ApiProblem, apiGet } from "@/lib/api-client";
 import type { Me } from "@/lib/contracts/me";
+import type { Paginated } from "@/lib/contracts/common";
+import type { Viewing } from "@/lib/contracts/viewings";
+import { dayTimeLabel } from "@/lib/format-date";
 import { initials } from "@/lib/listing-labels";
 import { signInHref } from "@/lib/safe-next";
 
@@ -117,6 +120,25 @@ export function HeaderAccount({ reminder }: { reminder?: string }) {
     );
   }
 
+  return <TenantNav reminder={reminder} me={me} />;
+}
+
+/** Figma "Show reminder": the next confirmed viewing (VW-03), e.g. "Viewing Selasa 10.00". */
+function useNextViewingReminder(enabled: boolean) {
+  const { data } = useQuery({
+    queryKey: ["viewings", "mine", "upcoming", "reminder"],
+    queryFn: () =>
+      apiGet<Paginated<Viewing>>("/viewings/mine", { when: "upcoming", pageSize: "10" }),
+    enabled,
+    staleTime: 60_000,
+  });
+  const next = data?.data.find((v) => v.status === "confirmed");
+  return next ? `Viewing ${dayTimeLabel(next.start).replace(",", "")}` : undefined;
+}
+
+function TenantNav({ me, reminder: override }: { me: Me; reminder?: string }) {
+  const live = useNextViewingReminder(!override);
+  const reminder = override ?? live;
   return (
     <div className="flex items-center gap-3">
       {reminder && (
