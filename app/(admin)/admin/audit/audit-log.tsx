@@ -40,6 +40,7 @@ const ACTION_LABEL: Record<string, string> = {
   "user.suspended": "Menangguhkan akun",
   "user.restored": "Memulihkan akun",
   "account.deleted": "Akun dihapus",
+  "user.admin_created": "Membuat akun admin",
   "ai_log.dismiss": "Mengabaikan log AI",
   "ai_log.warn": "Memperingatkan dari log AI",
   "ai_log.restrict": "Membatasi dari log AI",

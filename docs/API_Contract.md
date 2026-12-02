@@ -8,6 +8,8 @@
 | **Supersedes** | The _Web API Design_ section of `CariKosan_LO2_Information_Architecture.pdf` (NestJS version)                                                                                                                |
 | **Related**    | `SRD - CariKosan.md` (requirements, FR-IDs) · `CariKosan_Information_Architecture_v2.md` (architecture, navigation)                                                                                          |
 
+Updated 2 December 2026 with the build decisions confirmed by the product owner (SRD §2.7 and the decided open items in SRD §9).
+
 This contract is the **single source of truth** for the HTTP interface. The SRD and the IA refer to endpoints by the IDs in this file (e.g. `LST-01`).
 
 ---
@@ -99,7 +101,7 @@ Validation: every Route Handler validates input with **Zod**. The same schemas a
 
 ### 1.8 Idempotency
 
-`POST /viewings`, `POST /reports` and `POST /listings/{id}/reviews` accept an optional `Idempotency-Key` header (UUID). A repeated key from the same user within 24 h returns the original response.
+`POST /viewings`, `POST /reports` and `POST /listings/{id}/reviews` accept an optional `Idempotency-Key` header (UUID). A repeated key from the same user within 24 h returns the original response. Keys are stored in the `idempotency_keys` table and pruned daily.
 
 ### 1.9 Rate limits
 
@@ -187,7 +189,7 @@ interface ListingDetail extends ListingCard {
   rules: HouseRules;
   totalRooms: number;
   owner: { id: string; displayName: string; verified: boolean; verifiedAt: string | null };
-  nearbyCampuses: { campusId: string; name: string; distanceKm: number }[];
+  nearbyCampuses: { campusId: string; name: string; distanceKm: number }[]; // 5 nearest, plus ?campusId if not among them (SRD D-13)
   updatedAt: string;
 }
 
@@ -221,6 +223,7 @@ interface OwnerListing extends ListingDetail {
   "id": "uuid",
   "email": "dinda@mail.com",
   "displayName": "Dinda",
+  "phone": "0812…" | null,
   "role": "tenant",
   "roleChosen": true,
   "status": "active",
@@ -233,18 +236,18 @@ interface OwnerListing extends ListingDetail {
 }
 ```
 
-**ME-02 request** — any subset of `{ displayName, phone, notificationPrefs }`. `phone` is never returned on any public or counter-party endpoint.
+**ME-02 request** — any subset of `{ displayName, phone, notificationPrefs }`. `phone` is returned only by ME-01, to the user themselves (for the Settings form), and never on any public or counter-party endpoint. `phone: null` clears it.
 **ME-03 request** `{ "role": "tenant" | "owner" }` → `409 INVALID_STATE` if already chosen.
 **ME-04 response** `application/json` attachment with profile, favorites, viewings, reviews, inquiries + messages, reports, notifications and (owners) listings. KTP data is never included (it is already deleted after the decision).
-**ME-05 request** `{ "confirm": "HAPUS" }` → `204`. Effects: the Supabase Auth user is deleted; profile name/phone/email are erased; favorites, notifications and preferences are deleted; reviews and chat messages stay but show the author as "Pengguna terhapus"; an owner's listings are set `inactive` and their open viewings are cancelled with a notification to the tenant; audit-log rows keep only the user ID. Admins cannot delete themselves via this endpoint.
+**ME-05 request** `{ "confirm": "HAPUS" }` → `204`. Effects: the Supabase Auth user is deleted; profile name/phone/email are erased; favorites, notifications and preferences are deleted; reviews and chat messages stay but show the author as "Pengguna terhapus"; an owner's listings are set `inactive` and their open viewings are cancelled with a notification to the tenant; audit-log rows keep only the user ID. Admins cannot delete themselves via this endpoint. The server runs the erase with the service role, because deleting the Supabase Auth user needs it.
 
 ### 3.2 Reference data
 
-| ID     | Method & path      | Access | Purpose                                                                 | FR             |
-| ------ | ------------------ | ------ | ----------------------------------------------------------------------- | -------------- |
-| REF-01 | `GET /campuses`    | Public | Campus/faculty points used for distance (e.g. "FT UGM")                 | FR-FLT         |
-| REF-02 | `GET /areas`       | Public | Allowed area values for filters and listing forms                       | FR-FLT, FR-OWN |
-| REF-03 | `GET /site/banner` | Public | Seasonal availability banner `{ active, message, until }` (from config) | FR-HOME        |
+| ID     | Method & path      | Access | Purpose                                                                                          | FR             |
+| ------ | ------------------ | ------ | ------------------------------------------------------------------------------------------------ | -------------- |
+| REF-01 | `GET /campuses`    | Public | Campus/faculty points used for distance (e.g. "FT UGM")                                          | FR-FLT         |
+| REF-02 | `GET /areas`       | Public | Allowed area values for filters and listing forms                                                | FR-FLT, FR-OWN |
+| REF-03 | `GET /site/banner` | Public | Seasonal availability banner `{ active, message, until }` (from config; 1 July – 31 August, WIB) | FR-HOME        |
 
 ### 3.3 Listings — public (`/listings`)
 
@@ -418,9 +421,13 @@ The server is **stateless**: the client keeps the conversation and sends it with
 | `clarification`                 | Intent is ambiguous or incomplete                    | `clarification: { "question": "…", "options": [{ "label": "Jauh dari jalan raya", "value": "away_from_main_road" }, { "label": "Jam malam ketat", "value": "strict_curfew" }] }` with ≥ 2 options, `results: []` |
 | `out_of_scope`                  | Not about finding kos, or a prompt-injection attempt | `reply` is a fixed polite refusal; the log is auto-flagged                                                                                                                                                       |
 
-**Ranking:** among matching listings, verified owners rank above unverified ones, then by closeness to the requested campus/price and rating. All approved listings can appear; each card carries `ownerVerified`.
+**Ranking:** among matching listings, verified owners first, then distance to the requested campus, then price closest to the budget, then rating. All approved listings can appear; each card carries `ownerVerified`.
 
-**Grounding rule:** the LLM never writes listing facts from memory. It (1) extracts `filters` as structured JSON via tool calling, (2) the server runs the same query as LST-01, and (3) the LLM writes `reply` using only the returned rows. Any listing ID in the reply that is not in `results` is stripped before the response is sent.
+**Relaxing (FR-AI-S-03, SRD D-11):** when nothing matches exactly, the server tries these cumulative steps and stops at the first one with results: budget +10 %; budget +20 %; + distance +1 km; + distance +2 km; + the facility, cooking and curfew requirements dropped. Gender and area are never relaxed. Each loosened field appears in `relaxed` with an Indonesian `explanation`.
+
+**Filters:** `priceMin` is optional. `quietPreference` is kept in `filters` so the conversation remembers it, but it is **not** a search filter (no listing data covers it); the reply suggests asking the owner.
+
+**Grounding rule:** the LLM never writes listing facts from memory. It (1) extracts `filters` as structured JSON via tool calling, (2) the server runs the same query as LST-01, and (3) the LLM writes `reply` using only the returned rows. Any listing ID in the reply that is not in `results` is stripped before the response is sent. Prompt-injection attempts are detected before the model is called and answered with the fixed `out_of_scope` reply.
 
 **AI-02 request**
 
@@ -455,7 +462,7 @@ The server is **stateless**: the client keeps the conversation and sends it with
 
 Follow-ups ("mana yang lebih tenang?") reuse AI-02 with more `messages`. If the answer is not in the listing data, `reply` says so and the attribute is added to `unknownAttributes` (FR-AI-CMP-02).
 
-LLM provider: OpenRouter (`OPENROUTER_API_KEY`, `OPENROUTER_MODEL`). The model must support tool calling / JSON output. The choice of model is an open item.
+LLM provider: OpenRouter (`OPENROUTER_API_KEY`, `OPENROUTER_MODEL`). The model must support tool calling / JSON output. Model (SRD OI-1, decided 2 Dec 2026): `openai/gpt-5.6-luna`, called with `provider.data_collection: "deny"` and `require_parameters: true`, and without `temperature` (the model rejects it). Both AI routes set `maxDuration = 60` s (Vercel Hobby allows 300 s; worst case is two 20 s model calls).
 
 ### 3.6 Favorites and compare (`/favorites`, `/compare`)
 
@@ -579,6 +586,15 @@ Response: always `202 { status: "pending_review", ocrStatus }` once the image an
 `type` ∈ `viewing_requested`, `viewing_confirmed`, `viewing_cancelled`, `viewing_reschedule_proposed`, `viewing_reminder`, `viewing_unconfirmed_24h`, `inquiry_message`, `report_resolved`, `listing_moderated`, `verification_decided`, `review_published`, `account_warned`, `account_status_changed`.
 Email (via the email provider, see SRD OI-4) is sent for `viewing_confirmed`, `viewing_reminder`, `viewing_unconfirmed_24h`, `report_resolved`, `verification_decided` and `inquiry_message`, each only if the matching preference in ME-02 is on. All are on by default except `inquiry_message`.
 
+| Type                                                               | Preference                                                          |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------- |
+| `viewing_confirmed`, `viewing_reminder`, `viewing_unconfirmed_24h` | `emailViewingReminders`                                             |
+| `report_resolved`                                                  | `emailReportOutcomes`                                               |
+| `inquiry_message`                                                  | `emailNewInquiries`                                                 |
+| `verification_decided`                                             | none, always sent (owners have no settings screen for it, SRD D-15) |
+
+Emails are sent by JOB-05 through Resend (SRD OI-4). The email repeats the in-app title and body with a link into the app; it never contains another user's contact details. Notifications older than 24 h are not emailed late.
+
 ### 3.13 Admin (`/admin`)
 
 | ID     | Method & path                                         | Access | Purpose                                                     | FR             |
@@ -621,23 +637,27 @@ Every call to ADM-04 writes an audit entry (`verification.viewed`).
   "model": "openrouter/…", "latencyMs": 1830, "reviewedAt": null, "action": null }
 ```
 
-**ADM-09 request** `{ "action": "dismiss" | "warn" | "restrict" | "escalate", "note": "required" }`. `warn`/`restrict` update the user's account status (logged-in users only; for guest logs, `restrict` blocks the anon session + hashed IP from AI endpoints for 7 days). `escalate` marks the log for senior review. All actions write to the audit log (FR-AILOG-03).
+**ADM-09 request** `{ "action": "dismiss" | "warn" | "restrict" | "escalate", "note": "required" }`. `warn`/`restrict` update the user's account status (logged-in users only; for guest logs, `restrict` blocks the anon session + hashed IP from AI endpoints for 7 days). `escalate` marks the log for senior review. All actions write to the audit log (FR-AILOG-03). `warn` on a guest log returns `422 VALIDATION_FAILED` (there is no account to warn); `warn` never lowers a stricter status (a restricted user stays restricted). Blocks are stored in `ai_guest_blocks`; a blocked guest gets `403 ACCOUNT_RESTRICTED` from AI-01/AI-02.
 **ADM-11 request** `{ "action": "warn" | "restrict" | "suspend" | "restore", "reason": "required" }`. `suspend` also bans the user in Supabase Auth; `restore` lifts it. Admins cannot change other admins.
 
 **Audit log entry** `{ "id", "at", "actorId", "action": "listing.approved", "targetType", "targetId", "reason", "meta": {} }`. It is append-only (no UPDATE/DELETE grants).
 
 ### 3.14 Internal jobs (`/internal/jobs`)
 
-| ID     | Method & path                              | Access   | Schedule        | FR         |
-| ------ | ------------------------------------------ | -------- | --------------- | ---------- |
-| JOB-01 | `POST /internal/jobs/viewing-reminders`    | Internal | every 15 min    | FR-VIEW-03 |
-| JOB-02 | `POST /internal/jobs/unconfirmed-viewings` | Internal | every 15 min    | FR-VIEW-04 |
-| JOB-03 | `POST /internal/jobs/storage-sweep`        | Internal | daily 03:00 WIB | FR-VER-05  |
-| JOB-04 | `POST /internal/jobs/complete-viewings`    | Internal | every 15 min    | FR-VIEW-06 |
+| ID     | Method & path                              | Access   | Schedule        | FR          |
+| ------ | ------------------------------------------ | -------- | --------------- | ----------- |
+| JOB-01 | `POST /internal/jobs/viewing-reminders`    | Internal | every 15 min    | FR-VIEW-03  |
+| JOB-02 | `POST /internal/jobs/unconfirmed-viewings` | Internal | every 15 min    | FR-VIEW-04  |
+| JOB-03 | `POST /internal/jobs/storage-sweep`        | Internal | daily 03:00 WIB | FR-VER-05   |
+| JOB-04 | `POST /internal/jobs/complete-viewings`    | Internal | every 15 min    | FR-VIEW-06  |
+| JOB-05 | `POST /internal/jobs/send-emails`          | Internal | every 5 min     | FR-NOTIF-02 |
 
 Triggered by **Supabase `pg_cron` + `pg_net`** with `Authorization: Bearer ${CRON_SECRET}` (Vercel Cron frequency depends on the Vercel plan; pg_cron has no such limit). Every job is idempotent (it marks what it has already processed).
 JOB-04 sets `confirmed` viewings whose `end` has passed to `completed`.
 JOB-03 deletes KTP objects older than 24 h that have no submitted verification (abandoned uploads), and listing photos never registered via OWN-08.
+JOB-05 emails recent notifications (see §3.12) and sets `email_sent_at` on each one it has handled (sent, or not wanted by the user's settings). Until `EMAIL_PROVIDER_API_KEY` and `EMAIL_FROM` are set it sends nothing and returns `{ "configured": false }`.
+
+Database-only housekeeping (pg_cron, no HTTP call): rate-limit windows and idempotency keys are pruned daily at 03:30 WIB, and AI query logs older than **90 days** are deleted daily at 03:40 WIB (SRD OI-7).
 
 ---
 
@@ -658,8 +678,8 @@ JOB-03 deletes KTP objects older than 24 h that have no submitted verification (
 | Verification                    | VER-01…03 | 3      |
 | Notifications                   | NTF-01…03 | 3      |
 | Admin                           | ADM-01…12 | 12     |
-| Internal jobs                   | JOB-01…04 | 4      |
-| **Total HTTP**                  |           | **72** |
+| Internal jobs                   | JOB-01…05 | 5      |
+| **Total HTTP**                  |           | **73** |
 
 Plus: 1 Realtime channel (§5) and 1 internal call to the OCR service (§7).
 
@@ -667,7 +687,7 @@ Plus: 1 Realtime channel (§5) and 1 internal call to the OCR service (§7).
 
 - **Removed (5):** `/auth/register`, `/auth/login`, `/auth/refresh`, `/auth/logout` (now Supabase Auth client calls) and `WS /socket.io` (now Supabase Realtime, §5). `/auth/me` → `ME-01`.
 - **Changed:** multipart photo/KTP uploads → signed upload URLs (OWN-07/08, VER-01/02). `PUT /listings/{id}` → `PATCH` + explicit submit (OWN-04/05). `GET /admin/verifications/{id}/image` merged into ADM-04.
-- **Added to cover PRD gaps:** settings and privacy controls (ME-02…05), reference data (REF-01…03), owner edit view + photo order (OWN-03/09), availability (OWN-11/12), reschedule (VW-07/08), viewing outcome (VW-09), mark inquiry read (INQ-05), mark-all-read (NTF-03), audit log (ADM-12), jobs (JOB-01…04).
+- **Added to cover PRD gaps:** settings and privacy controls (ME-02…05), reference data (REF-01…03), owner edit view + photo order (OWN-03/09), availability (OWN-11/12), reschedule (VW-07/08), viewing outcome (VW-09), mark inquiry read (INQ-05), mark-all-read (NTF-03), audit log (ADM-12), jobs (JOB-01…05).
 
 ---
 
@@ -700,16 +720,16 @@ supabase
 
 ## 6. Environment variables
 
-| Name                                                        | Used by                                                  |
-| ----------------------------------------------------------- | -------------------------------------------------------- |
-| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Browser + server session client                          |
-| `SUPABASE_SERVICE_ROLE_KEY`                                 | Server only: admin endpoints, jobs, OCR, storage signing |
-| `OPENROUTER_API_KEY`, `OPENROUTER_MODEL`                    | AI-01, AI-02                                             |
-| `OCR_SERVICE_URL`, `OCR_SERVICE_SECRET`                     | VER-02                                                   |
-| `KTP_ENCRYPTION_KEY` (or a Vault secret name)               | Column encryption of OCR fields                          |
-| `CRON_SECRET`                                               | JOB-*                                                    |
-| `EMAIL_PROVIDER_API_KEY`, `EMAIL_FROM`                      | Email notifications                                      |
-| `RATE_LIMIT_SALT`                                           | Hashing IPs for guest rate limits / AI logs              |
+| Name                                                        | Used by                                                     |
+| ----------------------------------------------------------- | ----------------------------------------------------------- |
+| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Browser + server session client                             |
+| `SUPABASE_SERVICE_ROLE_KEY`                                 | Server only: admin endpoints, jobs, OCR, storage signing    |
+| `OPENROUTER_API_KEY`, `OPENROUTER_MODEL`                    | AI-01, AI-02                                                |
+| `OCR_SERVICE_URL`, `OCR_SERVICE_SECRET`                     | VER-02                                                      |
+| `KTP_ENCRYPTION_KEY` (or a Vault secret name)               | Column encryption of OCR fields                             |
+| `CRON_SECRET`                                               | JOB-* (same value as the Vault secret `cron_secret`)        |
+| `EMAIL_PROVIDER_API_KEY`, `EMAIL_FROM`                      | JOB-05 email notifications (Resend key, `noreply@<domain>`) |
+| `RATE_LIMIT_SALT`                                           | Hashing IPs for guest rate limits / AI logs                 |
 
 ---
 
