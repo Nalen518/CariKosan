@@ -45,7 +45,7 @@ Please mark these as decided in SRD §9.
   - Railway does **not** need any Supabase key. Next.js sends the OCR service a 60-second signed image URL, so the only variable it needs is `OCR_SERVICE_SECRET` (the same value as on Vercel). Railway sets `PORT` itself.
   - After it's up, `OCR_SERVICE_URL` on Vercel points to the Railway URL.
 - **Domain:** the `.xyz` domain is **not bought yet**. Keep using the Vercel preview URL; I'll send the domain when I have it (for Supabase Auth URLs, the Google OAuth redirect and Resend DNS).
-- **First admin account:** I'll send the email later. Please prepare the seed/migration so only the email needs filling in.
+- **First admin account:** you build it. Pick the admin email, create the account on production through a migration/seed (FR-AUTH-03), and share the login with me privately (never in the repo or an issue).
 - **Admin pages `/admin/verifikasi` and `/admin/audit`:** there is no Figma design. Follow the layout and components of the existing admin pages.
 
 ## 5. Next steps for you
@@ -55,5 +55,6 @@ Please mark these as decided in SRD §9.
 3. Connect `/`, `/beranda`, `/cari`, `/bandingkan`.
 4. Add the AI log cleanup job (90 days).
 5. Resend account + mail adapter (sender address waits for the domain).
+6. Create the first admin account on production (§4).
 
 Questions: message me.
