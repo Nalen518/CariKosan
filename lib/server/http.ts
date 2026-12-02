@@ -37,7 +37,7 @@ export function problem(
   headers?: Record<string, string>,
 ) {
   const body: Problem = {
-    type: `https://carikosan.id/errors/${code.toLowerCase().replaceAll("_", "-")}`,
+    type: `https://carikosan.xyz/errors/${code.toLowerCase().replaceAll("_", "-")}`,
     title: TITLES[status] ?? "Error",
     status,
     code,

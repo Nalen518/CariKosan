@@ -6,6 +6,9 @@ import { ApiError } from "@/lib/server/http";
 /** Defaults from API_Contract.md §1.9 (tunable, see SRD Open Items). */
 export const RATE_LIMITS = {
   aiGuest: { windowSeconds: 10 * 60, max: 10 }, // per anon session + hashed IP
+  // The session id comes from the browser, so a script can send a new one on every call. This
+  // second limit counts every guest call from one hashed IP (security audit, issue #5).
+  aiGuestIp: { windowSeconds: 10 * 60, max: 30 },
   aiUser: { windowSeconds: 10 * 60, max: 30 },
   inquiryMessages: { windowSeconds: 60, max: 30 },
   reports: { windowSeconds: 24 * 60 * 60, max: 10 },

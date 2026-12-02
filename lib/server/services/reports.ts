@@ -42,8 +42,11 @@ export async function createReport(
     throw new ApiError(422, "VALIDATION_FAILED", "cannot report yourself");
   }
   await rateLimit(admin, `reports:${caller.userId}`, RATE_LIMITS.reports);
+  // Service role: clients have no INSERT grant on reports (security audit, issue #5), so the rate
+  // limit cannot be skipped. The route has checked tenant + can-write; status stays the default
+  // 'open' because only these columns are written.
   const row = must(
-    await caller.db
+    await admin
       .from("reports")
       .insert({
         reporter_id: caller.userId,

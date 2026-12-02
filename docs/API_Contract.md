@@ -77,7 +77,7 @@ Sorting: `?sort=field` ascending, `?sort=-field` descending. The allowed fields 
 
 ```json
 {
-  "type": "https://carikosan.id/errors/validation",
+  "type": "https://carikosan.xyz/errors/validation",
   "title": "Validation failed",
   "status": 422,
   "code": "VALIDATION_FAILED",
@@ -110,6 +110,7 @@ Stored in Postgres (a `rate_limits` table plus a SQL function) because there is 
 | Scope                                              | Default              |
 | -------------------------------------------------- | -------------------- |
 | `POST /ai/*` (guest, per anon session + hashed IP) | 10 requests / 10 min |
+| `POST /ai/*` (guest, per hashed IP, any session)   | 30 requests / 10 min |
 | `POST /ai/*` (logged in, per user)                 | 30 requests / 10 min |
 | `POST /inquiries*` messages (per user)             | 30 / min             |
 | `POST /reports` (per user)                         | 10 / day             |
@@ -329,7 +330,7 @@ Only `active` listings are returned. Response: paginated `ListingCard[]`.
 
 Pricing validation: all amounts are integers ≥ 0, `rent` > 0, `amount` = 0 when `mode` = `included`, `availableRooms` ≤ `totalRooms`. `monthlyTotal` is computed by the server and ignored if sent.
 
-**Re-moderation rule:** OWN-04 on an `active` listing that changes `price`, `photos`, `title`, `description`, `facilities`, `rules`, `gender`, `location` or `address` moves it to `pending_review`. It is hidden from public search until approved. Changing only `availableRooms` does not trigger re-moderation.
+**Re-moderation rule:** OWN-04 on an `active` listing that changes `price`, `photos`, `kosName`, `title`, `description`, `facilities`, `rules`, `gender`, `area`, `location` or `address` moves it to `pending_review`. It is hidden from public search until approved. Changing only `availableRooms` does not trigger re-moderation. The same edits on an `inactive` listing are remembered: reactivating it (OWN-06 → `active`) then moves it to `pending_review` instead of live, so deactivate → edit → reactivate cannot skip moderation (security fix, 2 Dec 2026). OWN-06 returns the resulting status.
 
 **OWN-05** fails with `422 NOT_ELIGIBLE` if the listing has fewer than 3 photos or any required field is missing. Unverified owners **may** submit; once approved their listings appear in search with "Belum diverifikasi" (SRD D-5, FR-LST-03).
 
@@ -713,6 +714,7 @@ supabase
 ```
 
 - RLS on `inquiry_messages` allows `SELECT` only to the thread's tenant and owner, so Realtime only delivers rows to participants.
+- Clients have **no INSERT** on `inquiry_messages` (nor on `reports`): the API writes them with the service role after its checks, so the contact flag (D-8) and the rate limits (§1.9) cannot be skipped by calling Supabase directly (security fix, 2 Dec 2026).
 - Payload (`payload.new`): `{ id, inquiry_id, sender_id, body, contains_contact, created_at }`.
 - The inbox badge uses NTF-01 polling (60 s) or a subscription to the user's own `notifications` rows.
 
