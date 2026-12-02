@@ -6,11 +6,10 @@ import { SiteHeader } from "@/components/site-header";
 // Kebijakan privasi (UU PDP No. 27/2022). Draft written only from what the SRD and the code already
 // do: NFR-PRIV-01…05, FR-AUTH-05/07/08, FR-VER-05/07, FR-AILOG-01, NFR-SEC-03/04, OI-4/OI-7.
 // Needed as the privacy policy link of the Google OAuth consent screen. No Figma frame.
-// REVIEW BEFORE MERGE: the contact address and the effective date are placeholders to confirm.
 export const metadata: Metadata = { title: "Kebijakan Privasi" };
 
 const UPDATED = "2 Desember 2026";
-const CONTACT = "admin@carikosan.xyz"; // TODO(review): confirm the contact address for privacy requests
+const CONTACT = "busthami.rafi@gmail.com";
 
 const h2 = "text-ink text-xl leading-7 font-semibold";
 const p = "text-ink-soft text-sm leading-6";
