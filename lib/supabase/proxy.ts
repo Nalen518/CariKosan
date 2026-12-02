@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { publicEnv } from "@/lib/env";
 
 /** Member-only sections (tenant, owner console, admin console). */
-const PROTECTED = /^\/(akun|pemilik|admin)(\/|$)/;
+const PROTECTED = /^\/(akun|pemilik|admin|beranda)(\/|$)/;
 
 /** Refreshes the Supabase session cookie on every matched request. Called from /proxy.ts. */
 export async function updateSession(request: NextRequest) {
