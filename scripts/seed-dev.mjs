@@ -83,6 +83,25 @@ for (const a of ACCOUNTS) {
     must(await db.from("profiles").update(patch).eq("id", ids[a.key]), `profile ${a.key}`);
   }
 }
+// Verified owners need the decided verification record too (VER-03 reads it; in production only
+// ADM-05 sets `verified`, and it always writes this row). Already wiped, as after a real decision.
+for (const a of ACCOUNTS.filter((x) => x.verified)) {
+  must(
+    await db.from("owner_verifications").insert({
+      owner_id: ids[a.key],
+      status: "approved",
+      ocr_status: "ok",
+      consent_text: "Demo data (scripts/seed-dev.mjs)",
+      consent_at: "2026-07-30T10:00:00+07:00",
+      submitted_at: "2026-07-30T10:00:00+07:00",
+      decided_by: ids.admin,
+      decided_at: "2026-08-01T10:00:00+07:00",
+      rationale: "Demo data: KTP cocok dengan nama akun.",
+    }),
+    `verification ${a.key}`,
+  );
+}
+
 fs.writeFileSync(
   ".env.dev-accounts.local",
   `# Dev-only demo accounts on ${ref} (scripts/seed-dev.mjs). Gitignored. Not for production.\n\n${credentials.join("\n\n")}\n`,

@@ -15,40 +15,46 @@ import {
 import type { Icon } from "@phosphor-icons/react";
 import { Logo } from "@/components/site-header";
 import { SignOutButton } from "@/components/sign-out-button";
+import { ConsoleUser, NavCount, type CountSource } from "@/components/console-live";
 
-type NavItem = { href: string; label: string; icon: Icon; count?: number };
+type NavItem = { href: string; label: string; icon: Icon; count?: CountSource };
 type Console = {
   subtitle: string;
-  user: { initials: string; name: string; role: string };
+  roleLabel: string;
   nav: NavItem[];
 };
 
-// Figma "Console Sidebar" (UI-5). Counts and user are the Figma persona until the API is wired.
+// Figma "Console Sidebar" (UI-5). User (ME-01) and counts (FR-MOD-05 queues, inbox) are live.
 const consoles: Record<"owner" | "admin", Console> = {
   owner: {
     subtitle: "Konsol pemilik",
-    user: { initials: "IS", name: "Ibu Sri", role: "Pemilik kos" },
+    roleLabel: "Pemilik kos",
     nav: [
       { href: "/pemilik/listing", label: "Kos saya", icon: House },
-      { href: "/pemilik/pesan", label: "Pesan masuk", icon: Chat, count: 3 },
-      { href: "/pemilik/jadwal", label: "Jadwal viewing", icon: Calendar, count: 2 },
+      { href: "/pemilik/pesan", label: "Pesan masuk", icon: Chat, count: "inbox-unread" },
+      {
+        href: "/pemilik/jadwal",
+        label: "Jadwal viewing",
+        icon: Calendar,
+        count: "viewing-requests",
+      },
       { href: "/pemilik/verifikasi", label: "Status verifikasi", icon: ShieldCheck },
       { href: "/akun/pengaturan", label: "Pengaturan", icon: SlidersHorizontal },
     ],
   },
   admin: {
     subtitle: "Konsol admin",
-    user: { initials: "AD", name: "Admin CariKosan", role: "Tim operasional" },
+    roleLabel: "Tim operasional",
     // FR-MOD-05: queue counts. Audit log added per FR-MOD-01/04 + ADM-12 (Figma had none).
     nav: [
-      { href: "/admin/moderasi", label: "Moderasi listing", icon: List, count: 7 },
+      { href: "/admin/moderasi", label: "Moderasi listing", icon: List, count: "admin-listings" },
       {
         href: "/admin/verifikasi",
         label: "Verifikasi pemilik",
         icon: IdentificationCard,
-        count: 4,
+        count: "admin-verifications",
       },
-      { href: "/admin/laporan", label: "Laporan", icon: Flag, count: 3 },
+      { href: "/admin/laporan", label: "Laporan", icon: Flag, count: "admin-reports" },
       { href: "/admin/ai-logs", label: "Log AI", icon: ChatText },
       { href: "/admin/pengguna", label: "Pengguna", icon: User },
       { href: "/admin/audit", label: "Audit log", icon: ClockCounterClockwise },
@@ -87,25 +93,14 @@ export function ConsoleShell({
                 >
                   <Icon size={20} aria-hidden />
                   <span className="flex-1">{label}</span>
-                  {count ? (
-                    <span className="bg-primary rounded-full px-[7px] py-px text-xs font-medium text-white">
-                      {count}
-                      <span className="sr-only"> baru</span>
-                    </span>
-                  ) : null}
+                  {count && <NavCount source={count} />}
                 </Link>
               );
             })}
           </nav>
         </div>
         <div className="flex items-center gap-2.5 border-t pt-4">
-          <span className="bg-brand-subtle text-primary grid size-9 place-items-center rounded-full text-xs font-medium">
-            {c.user.initials}
-          </span>
-          <div className="flex flex-1 flex-col">
-            <span className="text-ink text-sm font-semibold">{c.user.name}</span>
-            <span className="text-muted-foreground text-xs">{c.user.role}</span>
-          </div>
+          <ConsoleUser roleLabel={c.roleLabel} />
           <SignOutButton iconOnly className="text-icon hover:text-ink" />
         </div>
       </aside>

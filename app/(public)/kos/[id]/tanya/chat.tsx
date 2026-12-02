@@ -121,7 +121,11 @@ export function Chat({
     };
   }, [threadId, append]);
 
-  useEffect(() => bottom.current?.scrollIntoView({ block: "end" }), [items.length]);
+  useEffect(() => {
+    // Braces matter: newer Chromium returns a Promise from scrollIntoView, which must not be
+    // returned from an effect (React would call it as the cleanup).
+    bottom.current?.scrollIntoView({ block: "end" });
+  }, [items.length]);
 
   async function send(confirmContactShare: boolean) {
     const body = draft.trim();

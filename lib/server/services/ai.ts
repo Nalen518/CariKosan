@@ -256,7 +256,7 @@ const replyTool = {
   },
 };
 
-function replyPrompt(results: ListingCard[], relaxed: Relaxation[]): string {
+function replyPrompt(results: ListingCard[], relaxed: Relaxation[], applied: AiFilters): string {
   const rows = results.map((c) => ({
     id: c.id,
     kosName: c.kosName,
@@ -268,7 +268,15 @@ function replyPrompt(results: ListingCard[], relaxed: Relaxation[]): string {
     ownerVerified: c.ownerVerified,
     rating: c.rating,
     availableRooms: c.availableRooms,
+    facilities: c.facilities,
   }));
+  // Every result already satisfies these (they were query filters), so the reply may state them.
+  // quietPreference is not a filter (no data on it), so it must not be presented as met.
+  const criteria = Object.fromEntries(
+    Object.entries(applied).filter(
+      ([k, v]) => k !== "quietPreference" && v != null && !(Array.isArray(v) && !v.length),
+    ),
+  );
   return [
     "Tulis ringkasan singkat (maks. 3 kalimat, Bahasa Indonesia santai dan sopan) untuk hasil pencarian kos di bawah, dengan memanggil write_reply.",
     "Aturan ketat:",
@@ -278,6 +286,7 @@ function replyPrompt(results: ListingCard[], relaxed: Relaxation[]): string {
     relaxed.length
       ? `- Tidak ada yang cocok persis. Awali dengan \"Tidak ada yang cocok persis\" lalu jelaskan kriteria yang dilonggarkan: ${relaxed.map((r) => r.explanation).join("; ")}.`
       : "- Semua hasil cocok dengan kriteria.",
+    `KRITERIA yang dipenuhi SEMUA kos di DATA (hasil filter pencarian): ${JSON.stringify(criteria)}`,
     `DATA (${rows.length} kos, sudah diurutkan): ${JSON.stringify(rows)}`,
   ].join("\n");
 }
@@ -382,12 +391,14 @@ export async function aiSearch(
 
     let results = await findCards(db, filters);
     let relaxed: Relaxation[] = [];
+    let applied = filters;
     if (!results.length) {
       for (const step of relaxSteps(filters)) {
         const found = await findCards(db, step.filters);
         if (found.length) {
           results = found;
           relaxed = step.relaxed;
+          applied = step.filters;
           break;
         }
       }
@@ -401,7 +412,7 @@ export async function aiSearch(
         const out = z.object({ reply: z.string().trim().min(1).max(2000) }).safeParse(
           await llm.callTool(
             [
-              { role: "system", content: replyPrompt(results, relaxed) },
+              { role: "system", content: replyPrompt(results, relaxed, applied) },
               { role: "user", content: query },
             ],
             replyTool,
