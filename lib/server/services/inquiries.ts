@@ -51,15 +51,22 @@ function contactCheck(body: string, confirmed: boolean | undefined): boolean {
   return kinds.length > 0;
 }
 
+/**
+ * Writes the message with the service role: clients have no INSERT grant on inquiry_messages
+ * (security audit, issue #5), so the contact flag (D-8) and the rate limit cannot be skipped by
+ * calling Supabase directly. The caller has already been checked as a participant who can write
+ * (route: requireAuth/requireRole/requireCanWrite; thread: ownThread or their own new thread).
+ */
 async function insertMessage(
   caller: Caller,
+  admin: Db,
   inquiryId: string,
   body: string,
   containsContact: boolean,
 ) {
   return toMessage(
     must(
-      await caller.db
+      await admin
         .from("inquiry_messages")
         .insert({
           inquiry_id: inquiryId,
@@ -129,7 +136,7 @@ export async function openInquiry(
       status = 201;
     }
   }
-  await insertMessage(caller, thread!.id, input.message, containsContact);
+  await insertMessage(caller, admin, thread!.id, input.message, containsContact);
   return { status, body: await inboxItem(caller, thread!.id) };
 }
 
@@ -181,7 +188,7 @@ export async function sendMessage(
   await ownThread(caller, id);
   const containsContact = contactCheck(input.body, input.confirmContactShare);
   await rateLimit(admin, `inquiry-messages:${caller.userId}`, RATE_LIMITS.inquiryMessages);
-  return insertMessage(caller, id, input.body, containsContact);
+  return insertMessage(caller, admin, id, input.body, containsContact);
 }
 
 /** INQ-05: mark the thread read for the caller. Update-then-insert (no UPDATE on the key columns). */

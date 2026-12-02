@@ -550,6 +550,7 @@ export type Database = {
           location: unknown;
           moderation_note: string | null;
           monthly_total: number | null;
+          needs_review: boolean;
           owner_id: string;
           pets_allowed: boolean | null;
           rating_avg: number | null;
@@ -586,6 +587,7 @@ export type Database = {
           location?: unknown;
           moderation_note?: string | null;
           monthly_total?: number | null;
+          needs_review?: boolean;
           owner_id: string;
           pets_allowed?: boolean | null;
           rating_avg?: number | null;
@@ -622,6 +624,7 @@ export type Database = {
           location?: unknown;
           moderation_note?: string | null;
           monthly_total?: number | null;
+          needs_review?: boolean;
           owner_id?: string;
           pets_allowed?: boolean | null;
           rating_avg?: number | null;

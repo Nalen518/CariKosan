@@ -49,6 +49,7 @@ type Who = {
   ipHash: string | null;
 };
 
+/** On Vercel, x-forwarded-for is set by Vercel itself (a client-sent value is overwritten). */
 function clientIp(req: Request): string {
   const fwd = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
   return fwd || req.headers.get("x-real-ip")?.trim() || "unknown";
@@ -83,6 +84,8 @@ async function admit(req: Request, admin: Db, sessionId: string): Promise<Who> {
   if (blocked.length) {
     throw new ApiError(403, "ACCOUNT_RESTRICTED", "AI search is blocked for this session");
   }
+  // Per IP first, so rotating the browser-made session id does not get around the limit.
+  await rateLimit(admin, `ai:guest-ip:${ipHash}`, RATE_LIMITS.aiGuestIp);
   await rateLimit(admin, `ai:guest:${sessionId}:${ipHash}`, RATE_LIMITS.aiGuest);
   return { caller: null, userId: null, anonSessionId: sessionId, ipHash };
 }
