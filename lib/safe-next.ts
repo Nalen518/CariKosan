@@ -2,7 +2,14 @@
 // allowed, so a crafted ?next= cannot send them to another site (open redirect).
 
 export function safeNext(next: string | null | undefined, fallback = "/"): string {
-  if (!next || !next.startsWith("/") || next.startsWith("//") || next.includes("\\")) {
+  // Control characters too: browsers drop tabs/newlines, so "/\t/evil.test" becomes "//evil.test".
+  if (
+    !next ||
+    !next.startsWith("/") ||
+    next.startsWith("//") ||
+    next.includes("\\") ||
+    /[\x00-\x1f\x7f]/.test(next)
+  ) {
     return fallback;
   }
   // Never loop back into the auth screens.
