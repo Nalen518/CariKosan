@@ -29,6 +29,7 @@ import { searchListings } from "@/lib/server/services/listings";
 import { listCampuses, type Campus } from "@/lib/server/services/reference";
 import { FilterForm, ResetButton, SortSelect } from "./filter-form";
 import { KosMapLoader } from "./kos-map-loader";
+import { PageLoader } from "@/components/page-loader";
 
 // Figma 11 Filter Search + 12 Map View (?view=peta). FR-FLT-01/02 (filters, AND), FR-FLT-03 (state in URL),
 // FR-FLT-04 (map), FR-FLT-05 (sort), FR-FLT-06 (labelled, keyboard controls), UI-3. API LST-01, LST-03, REF-01.
@@ -443,13 +444,7 @@ export default function Page({ searchParams }: PageProps<"/kos">) {
     <div className="paper-grain bg-cream flex min-h-full flex-col">
       <SiteHeader active="/kos" />
       {/* Cache Components: request data (searchParams, cookies) must be read inside <Suspense> */}
-      <Suspense
-        fallback={
-          <p className="text-ink-soft mx-auto w-full max-w-[1440px] px-20 pt-6 text-sm">
-            Memuat kos…
-          </p>
-        }
-      >
+      <Suspense fallback={<PageLoader />}>
         <View searchParams={searchParams} />
       </Suspense>
     </div>

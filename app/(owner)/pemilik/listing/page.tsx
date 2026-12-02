@@ -15,6 +15,7 @@ import { listOwnListings } from "@/lib/server/services/owner-listings";
 import { verificationStatus } from "@/lib/server/services/verification";
 import { ownerCalendar } from "@/lib/server/services/viewings";
 import { StatusToggle } from "./status-toggle";
+import { PageLoader } from "@/components/page-loader";
 
 // Figma 07 Owner Listings. FR-OWN-03 ("Pending Review"), FR-OWN-04 (re-moderation note),
 // FR-OWN-05 (activate/deactivate + rejection note), FR-VER-09 (status banner).
@@ -239,7 +240,7 @@ export default function Page() {
           Tambah kamar
         </Link>
       </div>
-      <Suspense fallback={<p className="text-ink-soft text-sm">Memuat kos…</p>}>
+      <Suspense fallback={<PageLoader label="Memuat kos…" />}>
         <Listings />
       </Suspense>
     </ConsoleShell>

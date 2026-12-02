@@ -197,3 +197,218 @@
     @apply font-sans;
   }
 }
+
+/* PageLoader (components/page-loader.tsx): CSS only, because React never hydrates a pending
+   Suspense fallback. One 5 s story loop: look left "?", look right "?", left "?", shake the map,
+   a kos pops up with "!" and a smile, then reset. Static drawing (one "?") for reduced motion. */
+.page-loader svg [data-l] {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.page-loader [data-l="q2"],
+.page-loader [data-l="house"],
+.page-loader [data-l="bang"],
+.page-loader [data-l="mouth-smile"] {
+  opacity: 0;
+}
+.page-loader [data-l="house"] {
+  transform-origin: bottom;
+}
+.page-loader [data-l="hunter"] {
+  transform-origin: bottom;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .page-loader [data-l="body"] {
+    animation: pl-bob 0.7s ease-in-out infinite alternate;
+  }
+  .page-loader [data-l="hunter"] {
+    animation: pl-jump 5s infinite;
+  }
+  .page-loader [data-l="eyes"] {
+    animation: pl-eyes 5s infinite;
+  }
+  .page-loader [data-l="q1"] {
+    animation: pl-q1 5s infinite;
+  }
+  .page-loader [data-l="q2"] {
+    animation: pl-q2 5s infinite;
+  }
+  .page-loader [data-l="map"] {
+    animation: pl-map 5s infinite;
+  }
+  .page-loader [data-l="house"] {
+    animation: pl-house 5s infinite;
+  }
+  .page-loader [data-l="bang"] {
+    animation: pl-bang 5s infinite;
+  }
+  .page-loader [data-l="mouth-o"] {
+    animation: pl-mouth-o 5s infinite;
+  }
+  .page-loader [data-l="mouth-smile"] {
+    animation: pl-mouth-smile 5s infinite;
+  }
+}
+@keyframes pl-bob {
+  to {
+    transform: translateY(-2px);
+  }
+}
+@keyframes pl-jump {
+  0%,
+  62%,
+  70%,
+  100% {
+    transform: translateY(0);
+  }
+  66% {
+    transform: translateY(-8px);
+  }
+}
+@keyframes pl-eyes {
+  0%,
+  14% {
+    transform: translateX(-2.5px);
+  }
+  19%,
+  33% {
+    transform: translateX(2.5px);
+  }
+  38%,
+  48% {
+    transform: translateX(-2.5px);
+  }
+  52%,
+  58% {
+    transform: translate(0, 2px);
+  }
+  62%,
+  88% {
+    transform: translateX(2.5px);
+  }
+  94%,
+  100% {
+    transform: translateX(-2.5px);
+  }
+}
+@keyframes pl-q1 {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  4%,
+  14% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  18%,
+  36% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  40%,
+  48% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  52%,
+  100% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+@keyframes pl-q2 {
+  0%,
+  17% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  21%,
+  33% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  37%,
+  100% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+@keyframes pl-map {
+  0%,
+  50%,
+  60%,
+  100% {
+    transform: rotate(0);
+  }
+  52%,
+  56% {
+    transform: rotate(6deg);
+  }
+  54%,
+  58% {
+    transform: rotate(-6deg);
+  }
+}
+@keyframes pl-house {
+  0%,
+  59% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.6);
+  }
+  64% {
+    opacity: 1;
+    transform: translateY(-2px) scale(1.05);
+  }
+  67%,
+  88% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  94%,
+  100% {
+    opacity: 0;
+    transform: translateY(0) scale(1);
+  }
+}
+@keyframes pl-bang {
+  0%,
+  64% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  68%,
+  88% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  94%,
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+@keyframes pl-mouth-o {
+  0%,
+  61%,
+  92%,
+  100% {
+    opacity: 1;
+  }
+  63%,
+  90% {
+    opacity: 0;
+  }
+}
+@keyframes pl-mouth-smile {
+  0%,
+  61%,
+  92%,
+  100% {
+    opacity: 0;
+  }
+  63%,
+  90% {
+    opacity: 1;
+  }
+}

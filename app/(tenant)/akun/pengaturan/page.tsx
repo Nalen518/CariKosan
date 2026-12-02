@@ -11,6 +11,7 @@ import { requirePageCaller } from "@/lib/server/page-auth";
 import { getMe } from "@/lib/server/services/me";
 import { myReports } from "@/lib/server/services/reports";
 import { AccountActions, NotificationSwitches, ProfileForm } from "./settings-forms";
+import { PageLoader } from "@/components/page-loader";
 
 // Figma 20 Settings. FR-AUTH-04 (ME-01/02), FR-AUTH-07 download data (ME-04), FR-AUTH-08 delete (ME-05),
 // FR-NOTIF-02 email switches, FR-RPT-04 my reports (RPT-02), D-9.
@@ -94,7 +95,7 @@ async function Settings() {
 export default function Page() {
   return (
     <AccountShell active="/akun/pengaturan">
-      <Suspense fallback={<p className="text-ink-soft text-sm">Memuat pengaturan…</p>}>
+      <Suspense fallback={<PageLoader label="Memuat pengaturan…" />}>
         <Settings />
       </Suspense>
     </AccountShell>

@@ -5,6 +5,7 @@ import { ConsoleShell } from "@/components/console-shell";
 import { buttonVariants } from "@/components/ui/button";
 import { AdminGate } from "../../admin-gate";
 import { VerificationReview } from "../verification-review";
+import { PageLoader } from "@/components/page-loader";
 
 // Figma 09 Admin Verification + Figma 32 (decided). API ADM-04, ADM-05. See verification-review.tsx.
 export const metadata: Metadata = { title: "Verifikasi Pemilik" };
@@ -27,7 +28,7 @@ export default function Page(props: PageProps<"/admin/verifikasi/[id]">) {
       >
         Antrean verifikasi
       </Link>
-      <Suspense fallback={<p className="text-ink-soft text-sm">Memuat…</p>}>
+      <Suspense fallback={<PageLoader label="Memuat…" />}>
         <Review params={props.params} />
       </Suspense>
     </ConsoleShell>

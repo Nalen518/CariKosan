@@ -18,6 +18,7 @@ import { dateLabel } from "@/lib/format-date";
 import { requirePageCaller } from "@/lib/server/page-auth";
 import { verificationStatus } from "@/lib/server/services/verification";
 import { KtpUpload } from "./ktp-upload";
+import { PageLoader } from "@/components/page-loader";
 
 // Figma 08 Owner Verification. FR-VER-01 (consent + upload), FR-VER-03 (manual review, no auto-reject),
 // FR-VER-05/07 (deletion, never public), FR-VER-06 (badge on every listing), FR-VER-09 (status).
@@ -230,7 +231,7 @@ async function Status() {
 export default function Page() {
   return (
     <ConsoleShell console="owner" active="/pemilik/verifikasi">
-      <Suspense fallback={<p className="text-ink-soft text-sm">Memuat status…</p>}>
+      <Suspense fallback={<PageLoader label="Memuat status…" />}>
         <Status />
       </Suspense>
     </ConsoleShell>

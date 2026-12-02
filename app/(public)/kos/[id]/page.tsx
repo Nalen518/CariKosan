@@ -49,6 +49,7 @@ import { ApiError } from "@/lib/server/http";
 import { uuidParam } from "@/lib/server/params";
 import { listingDetail } from "@/lib/server/services/listings";
 import { listingReviews } from "@/lib/server/services/reviews";
+import { PageLoader } from "@/components/page-loader";
 
 // Figma 03 Listing Detail. FR-LST-01 (badge, cost breakdown, ≥3 photos, facilities, rules),
 // FR-LST-05 (location), FR-REV-03 (Verified Stay badge), UI-4 (tabs + actions). API LST-04, REV-01.
@@ -431,13 +432,7 @@ export default function Page(props: PageProps<"/kos/[id]">) {
     <div className="paper-grain bg-cream flex min-h-full flex-col">
       <SiteHeader active="/kos" />
       {/* Cache Components: params/searchParams/cookies are read inside <Suspense> */}
-      <Suspense
-        fallback={
-          <p className="text-ink-soft mx-auto w-full max-w-[1440px] px-20 pt-6 text-sm">
-            Memuat kos…
-          </p>
-        }
-      >
+      <Suspense fallback={<PageLoader />}>
         <Detail {...props} />
       </Suspense>
     </div>

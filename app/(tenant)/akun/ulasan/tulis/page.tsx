@@ -12,6 +12,7 @@ import { requirePageCaller } from "@/lib/server/page-auth";
 import { myReviews } from "@/lib/server/services/reviews";
 import { myViewings } from "@/lib/server/services/viewings";
 import { ReviewForm } from "./review-form";
+import { PageLoader } from "@/components/page-loader";
 
 // Figma 18 Write Review. FR-REV-01 (1–5 stars + text after a completed viewing), FR-REV-02 (hidden until
 // the owner confirms the stay), D-7. API REV-02 (text 20–2000 chars).
@@ -108,7 +109,7 @@ export default function Page(props: PageProps<"/akun/ulasan/tulis">) {
           Kembali ke viewing saya
         </Link>
         <h1 className="page-title">Tulis ulasan</h1>
-        <Suspense fallback={<p className="text-ink-soft text-sm">Memuat…</p>}>
+        <Suspense fallback={<PageLoader label="Memuat…" />}>
           <Body searchParams={props.searchParams} />
         </Suspense>
       </main>

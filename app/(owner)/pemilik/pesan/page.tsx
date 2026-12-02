@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { ConsoleShell } from "@/components/console-shell";
 import { requirePageCaller } from "@/lib/server/page-auth";
 import { OwnerInbox } from "./owner-inbox";
+import { PageLoader } from "@/components/page-loader";
 
 // Figma 24 Owner Inbox. FR-CHAT-02/04 (unread first, snippet), FR-VIEW-07 (confirm from the thread),
 // FR-AUTH-05 (no phone/email shown). API INQ-02/03/04/05 + Realtime, VW-04, VW-05.
@@ -17,7 +18,7 @@ async function Inbox() {
 export default function Page() {
   return (
     <ConsoleShell console="owner" active="/pemilik/pesan" flush>
-      <Suspense fallback={<p className="text-ink-soft p-8 text-sm">Memuat pesan…</p>}>
+      <Suspense fallback={<PageLoader label="Memuat pesan…" />}>
         <Inbox />
       </Suspense>
     </ConsoleShell>

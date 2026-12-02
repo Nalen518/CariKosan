@@ -21,6 +21,7 @@ import { requirePageCaller } from "@/lib/server/page-auth";
 import { myReviews } from "@/lib/server/services/reviews";
 import { myViewings } from "@/lib/server/services/viewings";
 import { UpcomingActions } from "./viewing-actions";
+import { PageLoader } from "@/components/page-loader";
 
 // Figma 17 My Viewings. FR-VIEW-02 (upcoming/past), FR-VIEW-05 (reschedule, cancel), FR-REV-01 (review
 // after a completed viewing). API VW-03, VW-06, VW-07, VW-08, REV-03 (hides "Tulis ulasan" once written).
@@ -194,7 +195,7 @@ async function Viewings() {
 export default function Page() {
   return (
     <AccountShell active="/akun/viewing">
-      <Suspense fallback={<p className="text-ink-soft text-sm">Memuat viewing…</p>}>
+      <Suspense fallback={<PageLoader label="Memuat viewing…" />}>
         <Viewings />
       </Suspense>
     </AccountShell>

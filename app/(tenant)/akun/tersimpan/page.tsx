@@ -7,6 +7,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { requirePageCaller } from "@/lib/server/page-auth";
 import { listFavorites } from "@/lib/server/services/favorites";
 import { SavedGrid } from "./saved-grid";
+import { PageLoader } from "@/components/page-loader";
 
 // Figma 16 Saved Listings. FR-FAV-01 (saved, unsave), FR-FAV-02 (pick 2–3 to compare). API FAV-01/03, FAV-04.
 // Per SRD (decided 19 Nov 2026) no "Harga turun" / "Sisa 1 kamar" badges under the cards.
@@ -35,7 +36,7 @@ export default function Page() {
   return (
     <AccountShell active="/akun/tersimpan">
       {/* Cache Components: the session cookie is read inside <Suspense> */}
-      <Suspense fallback={<p className="text-ink-soft text-sm">Memuat kos tersimpan…</p>}>
+      <Suspense fallback={<PageLoader label="Memuat kos tersimpan…" />}>
         <Saved />
       </Suspense>
     </AccountShell>

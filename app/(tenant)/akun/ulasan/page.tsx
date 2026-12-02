@@ -11,6 +11,7 @@ import { dateLabel } from "@/lib/format-date";
 import { stayLabel } from "@/lib/listing-labels";
 import { requirePageCaller } from "@/lib/server/page-auth";
 import { myReviews } from "@/lib/server/services/reviews";
+import { PageLoader } from "@/components/page-loader";
 
 // Figma 19 My Reviews. FR-REV-04 (all my reviews incl. pending_stay). API REV-03.
 // Follows the SRD over Figma: no Edit/Hapus or owner-reminder promise (no such endpoint or job).
@@ -109,7 +110,7 @@ async function Reviews() {
 export default function Page() {
   return (
     <AccountShell active="/akun/ulasan">
-      <Suspense fallback={<p className="text-ink-soft text-sm">Memuat ulasan…</p>}>
+      <Suspense fallback={<PageLoader label="Memuat ulasan…" />}>
         <Reviews />
       </Suspense>
     </AccountShell>

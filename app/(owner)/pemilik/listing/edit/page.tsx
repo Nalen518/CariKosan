@@ -10,6 +10,7 @@ import { requirePageCaller } from "@/lib/server/page-auth";
 import { uuidParam } from "@/lib/server/params";
 import { getOwnListing } from "@/lib/server/services/owner-listings";
 import { ListingEditor } from "./listing-editor";
+import { PageLoader } from "@/components/page-loader";
 
 // Figma 26 Listing Editor. ?id=<listing> edits (OWN-03/04), no id creates a draft (OWN-02). Areas: REF-02.
 export const metadata: Metadata = { title: "Edit Kamar" };
@@ -47,7 +48,7 @@ export default function Page(props: PageProps<"/pemilik/listing/edit">) {
       >
         Kos saya
       </Link>
-      <Suspense fallback={<p className="text-ink-soft text-sm">Memuat…</p>}>
+      <Suspense fallback={<PageLoader label="Memuat…" />}>
         <Editor searchParams={props.searchParams} />
       </Suspense>
     </ConsoleShell>

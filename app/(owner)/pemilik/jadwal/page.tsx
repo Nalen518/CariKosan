@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { ConsoleShell } from "@/components/console-shell";
 import { requirePageCaller } from "@/lib/server/page-auth";
 import { OwnerCalendar } from "./owner-calendar";
+import { PageLoader } from "@/components/page-loader";
 
 // Figma 25 Owner Calendar. FR-VIEW-01 (weekly hours), FR-VIEW-02 (bookings with inquiry ref),
 // FR-VIEW-06/07 (confirm, confirm stay). API VW-04…10, OWN-11/12.
@@ -16,7 +17,7 @@ async function Gate() {
 export default function Page() {
   return (
     <ConsoleShell console="owner" active="/pemilik/jadwal">
-      <Suspense fallback={<p className="text-ink-soft text-sm">Memuat jadwal…</p>}>
+      <Suspense fallback={<PageLoader label="Memuat jadwal…" />}>
         <Gate />
       </Suspense>
     </ConsoleShell>
