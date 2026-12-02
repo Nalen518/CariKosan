@@ -1,6 +1,7 @@
 "use client";
 
 import { Heart } from "@phosphor-icons/react";
+import { useSyncExternalStore } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { usePathname, useRouter } from "next/navigation";
 import { useMe } from "@/components/header-account";
@@ -8,6 +9,21 @@ import { apiGet, apiSend } from "@/lib/api-client";
 import type { Paginated } from "@/lib/contracts/common";
 import type { ListingCard } from "@/lib/contracts/listings";
 import { signInHref } from "@/lib/safe-next";
+
+const noopSubscribe = () => () => {};
+/**
+ * False on the server and while hydrating, true afterwards. Cards inside a <Suspense> boundary
+ * hydrate after the page has already fetched ME-01 / FAV-01, so rendering from that cached data
+ * straight away would not match the server HTML (React #418). The first render must equal the
+ * server's; the real state follows right after.
+ */
+function useHydrated(): boolean {
+  return useSyncExternalStore(
+    noopSubscribe,
+    () => true,
+    () => false,
+  );
+}
 
 /** FAV-01 ids of the signed-in tenant (one shared query for every save button on the page). */
 export function useFavoriteIds(enabled: boolean) {
@@ -45,10 +61,12 @@ export function SaveButton({
   const router = useRouter();
   const pathname = usePathname();
   const queryClient = useQueryClient();
-  const { data: me } = useMe();
+  const hydrated = useHydrated();
+  const { data: meData } = useMe();
+  const me = hydrated ? meData : undefined;
   const isTenant = me?.role === "tenant" && me.roleChosen;
-  const { data: ids } = useFavoriteIds(isTenant);
-  const saved = ids?.has(listingId) ?? false;
+  const { data: ids } = useFavoriteIds(Boolean(isTenant));
+  const saved = (hydrated && ids?.has(listingId)) ?? false;
 
   const toggle = useMutation({
     mutationFn: () => apiSend<void>(saved ? "DELETE" : "PUT", `/favorites/${listingId}`),

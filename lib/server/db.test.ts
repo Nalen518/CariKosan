@@ -25,6 +25,13 @@ describe("dbError", () => {
     );
   });
 
+  it("maps a malformed or expired bearer token to 401, not 500", () => {
+    expect(dbError({ code: "PGRST301", message: "Expected 3 parts in JWT; got 1" }).status).toBe(
+      401,
+    );
+    expect(dbError({ code: "PGRST303", message: "JWT expired" }).code).toBe("UNAUTHENTICATED");
+  });
+
   it("maps RLS/grant denials to 403", () => {
     expect(dbError({ code: "42501" }).code).toBe("FORBIDDEN");
   });

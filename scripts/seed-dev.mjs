@@ -1,10 +1,13 @@
-// Demo data for the DEV Supabase project only: accounts, 12 kos around UGM with photos, and
-// verified-stay reviews, so search, map, detail and reviews can be tried in the browser.
+// Demo data: accounts, 12 kos around UGM with photos, and verified-stay reviews, so search, map,
+// detail and reviews can be tried in the browser.
 //
-//   node --env-file=.env.local scripts/seed-dev.mjs --dev-ref=<project ref> [--photos=<dir of .jpg/.png>]
+//   Dev:  node --env-file=.env.local scripts/seed-dev.mjs --dev-ref=<dev ref> [--photos=<dir>]
+//   Prod: node --env-file=.env.prod.local scripts/seed-dev.mjs --labelled-demo=<prod ref> [--photos=<dir>]
 //
-// Safety: refuses to run unless --dev-ref matches NEXT_PUBLIC_SUPABASE_URL, and never on production.
-// Account passwords are random and written to .env.dev-accounts.local (gitignored), never printed.
+// Safety: refuses to run unless the ref passed matches NEXT_PUBLIC_SUPABASE_URL. On production only
+// the labelled mode runs: every kos name starts with "[Contoh]", every description says it is demo
+// data, account names end with "(contoh)", and no extra admin is created (the existing admin is
+// used). Account passwords are random and written to a gitignored file, never printed.
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
@@ -15,12 +18,22 @@ const arg = (name) => process.argv.find((a) => a.startsWith(`--${name}=`))?.spli
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
 const ref = new URL(url).hostname.split(".")[0];
-if (!arg("dev-ref") || arg("dev-ref") !== ref || PRODUCTION_REFS.includes(ref)) {
+const LABELLED = Boolean(arg("labelled-demo"));
+if (LABELLED ? arg("labelled-demo") !== ref : !arg("dev-ref") || arg("dev-ref") !== ref) {
+  console.error(`Refusing to seed ${ref}: the ref you pass must match NEXT_PUBLIC_SUPABASE_URL.`);
+  process.exit(1);
+}
+if (!LABELLED && PRODUCTION_REFS.includes(ref)) {
   console.error(
-    `Refusing to seed ${ref}: pass --dev-ref=${ref} and make sure it is not production.`,
+    `Refusing: ${ref} is production. Use --labelled-demo=${ref} for labelled demo data.`,
   );
   process.exit(1);
 }
+/** Labelled mode: nobody can mistake the demo kos for real ones. */
+const kosLabel = (name) => (LABELLED ? `[Contoh] ${name}` : name);
+const personLabel = (name) => (LABELLED ? `${name} (contoh)` : name);
+const DEMO_NOTE = "\n\nIni data contoh untuk demo CariKosan, bukan kos sungguhan.";
+const CREDENTIALS_FILE = LABELLED ? `.env.demo-accounts-${ref}.local` : ".env.dev-accounts.local";
 
 const db = createClient(url, process.env.SUPABASE_SERVICE_ROLE_KEY, {
   auth: { persistSession: false, autoRefreshToken: false },
@@ -57,14 +70,24 @@ if (existing.users.some((u) => u.email === "sri@carikosan.test")) {
 
 const ids = {};
 const credentials = [];
-for (const a of ACCOUNTS) {
+if (LABELLED) {
+  // Use the production admin as the decider; never create another admin.
+  const admins = must(
+    await db.from("profiles").select("id").eq("role", "admin").is("deleted_at", null).limit(1),
+    "find admin",
+  );
+  if (!admins.length)
+    throw new Error("no admin on this project; run scripts/create-admin.mjs first");
+  ids.admin = admins[0].id;
+}
+for (const a of ACCOUNTS.filter((x) => !(LABELLED && x.admin))) {
   const password = `Dev-${crypto.randomBytes(9).toString("base64url")}`;
   const created = must(
     await db.auth.admin.createUser({
       email: a.email,
       password,
       email_confirm: true,
-      user_metadata: { role: a.role, display_name: a.name },
+      user_metadata: { role: a.role, display_name: personLabel(a.name) },
     }),
     `create ${a.email}`,
   );
@@ -91,20 +114,24 @@ for (const a of ACCOUNTS.filter((x) => x.verified)) {
       owner_id: ids[a.key],
       status: "approved",
       ocr_status: "ok",
-      consent_text: "Demo data (scripts/seed-dev.mjs)",
+      consent_text: LABELLED
+        ? "Data contoh (scripts/seed-dev.mjs), bukan KTP sungguhan"
+        : "Demo data (scripts/seed-dev.mjs)",
       consent_at: "2026-07-30T10:00:00+07:00",
       submitted_at: "2026-07-30T10:00:00+07:00",
       decided_by: ids.admin,
       decided_at: "2026-08-01T10:00:00+07:00",
-      rationale: "Demo data: KTP cocok dengan nama akun.",
+      rationale: LABELLED
+        ? "Data contoh untuk demo, bukan verifikasi KTP sungguhan."
+        : "Demo data: KTP cocok dengan nama akun.",
     }),
     `verification ${a.key}`,
   );
 }
 
 fs.writeFileSync(
-  ".env.dev-accounts.local",
-  `# Dev-only demo accounts on ${ref} (scripts/seed-dev.mjs). Gitignored. Not for production.\n\n${credentials.join("\n\n")}\n`,
+  CREDENTIALS_FILE,
+  `# Demo accounts on ${ref} (scripts/seed-dev.mjs). Gitignored. Never share publicly.\n\n${credentials.join("\n\n")}\n`,
   { mode: 0o600 },
 );
 
@@ -465,9 +492,9 @@ for (const [i, l] of LISTINGS.entries()) {
       .insert({
         owner_id: ids[owner],
         status: "active",
-        kos_name: kosName,
-        title,
-        description,
+        kos_name: kosLabel(kosName),
+        title: LABELLED ? `[Contoh] ${title}` : title,
+        description: LABELLED ? description + DEMO_NOTE : description,
         area_id: areas[area],
         address: `Jl. ${area} No. ${10 + i}, Sleman, D.I. Yogyakarta`,
         location: `SRID=4326;POINT(${lng} ${lat})`,
@@ -619,5 +646,5 @@ for (const [li, tenant, rating, text, from, to] of REVIEWS) {
 }
 
 console.log(
-  `Seeded ${ref}: ${ACCOUNTS.length} accounts, ${LISTINGS.length} listings, ${REVIEWS.length} reviews. Logins: .env.dev-accounts.local`,
+  `Seeded ${ref}${LABELLED ? " (labelled demo)" : ""}: ${Object.keys(ids).length} accounts, ${LISTINGS.length} listings, ${REVIEWS.length} reviews. Logins: ${CREDENTIALS_FILE}`,
 );
