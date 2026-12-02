@@ -33,6 +33,8 @@ export function dbError(err: DbError, opts: { uniqueViolation?: string } = {}): 
     return new ApiError(422, "VALIDATION_FAILED", "invalid value");
   }
   if (code === "PGRST116") return new ApiError(404, "NOT_FOUND"); // .single() found no row
+  // PostgREST JWT errors (malformed or expired bearer token): the caller is not signed in.
+  if (code === "PGRST301" || code === "PGRST303") return new ApiError(401, "UNAUTHENTICATED");
   // Unknown: log without user data and return a generic 500 (NFR-MNT-04).
   console.error("db error", { code, message: err.message });
   return new ApiError(500, "INTERNAL_ERROR");
