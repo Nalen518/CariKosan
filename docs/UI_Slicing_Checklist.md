@@ -63,7 +63,7 @@ Legend: `[ ]` todo · `[~]` in progress · `[x]` done
 ## Later (not in this phase)
 
 - GSAP animation (hero first)
-- `/admin/verifikasi` queue and `/admin/audit` (not in Figma, still placeholders)
+- `/admin/verifikasi` queue (ADM-03) and `/admin/audit` (ADM-12): not in Figma, built from the SRD in the console style (2 Des 2026)
 - Mobile layouts (NFR-A11Y-04, 360 px)
 - Backend wiring by the API contract
 

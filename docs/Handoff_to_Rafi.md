@@ -46,7 +46,7 @@ Please mark these as decided in SRD §9.
   - After it's up, `OCR_SERVICE_URL` on Vercel points to the Railway URL.
 - **Domain:** the `.xyz` domain is **not bought yet**. Keep using the Vercel preview URL; I'll send the domain when I have it (for Supabase Auth URLs, the Google OAuth redirect and Resend DNS).
 - **First admin account:** you build it. Pick the admin email, create the account on production through a migration/seed (FR-AUTH-03), and share the login with me privately (never in the repo or an issue).
-- **Admin pages `/admin/verifikasi` and `/admin/audit`:** there is no Figma design. Follow the layout and components of the existing admin pages.
+- **Admin pages `/admin/verifikasi` and `/admin/audit`:** there is no Figma design, so I built the static UI from the SRD in the existing admin style (2 Dec 2026). The queue uses only `AdminVerificationItem` fields (ADM-03); the audit filters match your target types. Please wire them to ADM-03 and ADM-12 with the rest of the admin console.
 
 ## 5. Next steps for you
 
