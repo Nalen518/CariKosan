@@ -84,7 +84,7 @@ function Field({
 
 function RolePicker({ role, onChange }: { role: Role; onChange: (r: Role) => void }) {
   return (
-    <fieldset className="flex gap-3">
+    <fieldset className="flex flex-col gap-3 sm:flex-row">
       <legend className="sr-only">Daftar sebagai</legend>
       {roles.map((r) => (
         <label
@@ -195,7 +195,7 @@ export function AuthForm({
 
   if (sentTo) {
     return (
-      <div className="flex w-[400px] flex-col gap-5">
+      <div className="flex w-full max-w-[400px] flex-col gap-5">
         <h1 className="text-ink text-[28px] leading-9 font-bold tracking-[-0.25px]">
           Cek email kamu
         </h1>
@@ -212,7 +212,7 @@ export function AuthForm({
 
   if (mode === "peran") {
     return (
-      <div className="flex w-[400px] flex-col gap-5">
+      <div className="flex w-full max-w-[400px] flex-col gap-5">
         <div className="flex flex-col gap-1.5">
           <h1 className="text-ink text-[28px] leading-9 font-bold tracking-[-0.25px]">
             Satu langkah lagi
@@ -242,7 +242,7 @@ export function AuthForm({
 
   const switchHref = `/masuk?${new URLSearchParams({ ...(!daftar && { mode: "daftar" }), next })}`;
   return (
-    <div className="flex w-[400px] flex-col gap-5">
+    <div className="flex w-full max-w-[400px] flex-col gap-5">
       <div className="flex flex-col gap-1.5">
         <h1 className="text-ink text-[28px] leading-9 font-bold tracking-[-0.25px]">
           {daftar ? "Bikin akun dulu ya" : "Masuk dulu ya"}

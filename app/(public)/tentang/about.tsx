@@ -84,7 +84,7 @@ function HowAi() {
     <>
       <section className="flex flex-col gap-8">
         <h2 className={h2}>Empat langkah di balik layar</h2>
-        <ol className="grid grid-cols-4 gap-6">
+        <ol className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {steps.map(([Icon, title, text], i) => (
             <li key={title} className="bg-background flex flex-col gap-3.5 rounded-lg border p-6">
               <p className="flex items-center gap-3.5">
@@ -98,10 +98,10 @@ function HowAi() {
             </li>
           ))}
         </ol>
-        <div className="bg-cream grid grid-cols-2 gap-10 rounded-[20px] p-8">
+        <div className="bg-cream grid grid-cols-1 gap-10 rounded-[20px] p-8 lg:grid-cols-2">
           <div className="flex flex-col items-start gap-4">
             <p className="text-muted-foreground text-sm">Contoh</p>
-            <p className="bg-ink w-[280px] self-end rounded-lg rounded-br-[4px] px-3 py-2 text-sm text-white">
+            <p className="bg-ink w-full max-w-[280px] self-end rounded-lg rounded-br-[4px] px-3 py-2 text-sm text-white">
               kos putri dekat FT UGM, budget 1,5 juta, bisa masak
             </p>
             <CaretDown size={22} className="text-icon" aria-label="dipahami sebagai" />
@@ -121,7 +121,7 @@ function HowAi() {
             <h3 className="text-ink font-semibold">Kalau maumu kurang jelas</h3>
             <div className="bg-muted flex flex-col gap-2 rounded-lg p-3">
               <p className="text-ink text-sm">Tenang yang kayak gimana nih?</p>
-              <ul className="flex gap-2">
+              <ul className="flex flex-wrap gap-2">
                 {["Jauh dari jalan raya", "Ada jam malam"].map((o) => (
                   <li
                     key={o}
@@ -141,7 +141,7 @@ function HowAi() {
       </section>
       <section className="flex flex-col items-start gap-5">
         <h2 className={h2}>Yang AI nggak lakukan</h2>
-        <ul className="grid w-full grid-cols-4 gap-6">
+        <ul className="grid w-full grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {never.map((n) => (
             <li
               key={n}
@@ -212,7 +212,7 @@ function Verification() {
   ] as const;
   return (
     <>
-      <div className="grid grid-cols-2 gap-8">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
         {badges.map((b) => (
           <section
             key={b.title}
@@ -241,7 +241,7 @@ function Verification() {
       </div>
       <section className="flex flex-col gap-5">
         <h2 className={h2}>Data KTP diperlakukan dengan hati-hati</h2>
-        <ul className="grid grid-cols-4 gap-6">
+        <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {ktp.map(([Icon, title, text]) => (
             <li key={title} className="bg-cream flex flex-col gap-3 rounded-lg p-5">
               <Icon size={24} className="text-icon" aria-hidden />
@@ -282,7 +282,7 @@ function Responsible() {
   return (
     <section className="flex flex-col gap-10">
       <h2 className={h2}>Lima komitmen kami</h2>
-      <ul className="grid grid-cols-3 items-start gap-6">
+      <ul className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
         {commitments.map(([Icon, title, text]) => (
           <li key={title} className="bg-background flex flex-col gap-4 rounded-lg border p-6">
             <span className={iconBox}>
@@ -302,8 +302,8 @@ function About({ active }: { active: string }) {
   return (
     <main className="relative z-10">
       <header className="bg-cream">
-        <div className="mx-auto flex w-full max-w-[1440px] flex-col items-start gap-6 px-20 py-14">
-          <nav aria-label="Bagian Tentang" className="flex gap-2">
+        <div className="mx-auto flex w-full max-w-[1440px] flex-col items-start gap-6 px-4 py-14 lg:px-20">
+          <nav aria-label="Bagian Tentang" className="flex flex-wrap gap-2">
             {views.map((v) => (
               <Link
                 key={v.id}
@@ -316,7 +316,7 @@ function About({ active }: { active: string }) {
               </Link>
             ))}
           </nav>
-          <h1 className="text-ink text-5xl leading-14 font-bold tracking-[-1px]">
+          <h1 className="text-ink text-4xl leading-11 font-bold tracking-[-1px] lg:text-5xl lg:leading-14">
             {view.title[0]}
             <br />
             {view.title[1]}
@@ -324,7 +324,7 @@ function About({ active }: { active: string }) {
           <p className="text-ink-soft max-w-[720px]">{view.intro}</p>
         </div>
       </header>
-      <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-14 px-20 pt-16 pb-32">
+      <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-14 px-4 pt-16 pb-32 lg:px-20">
         {view.body}
       </div>
     </main>

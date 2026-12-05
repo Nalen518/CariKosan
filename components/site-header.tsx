@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { HeaderAccount } from "@/components/header-account";
+import { MobileMenu } from "@/components/mobile-menu";
 
 export function Logo() {
   return (
@@ -29,27 +30,36 @@ export function SiteHeader({
   /** Figma "Show reminder": next confirmed viewing, e.g. "Viewing Selasa 10.00" */
   reminder?: string;
 }) {
+  const nav = links.map((l) => (
+    <Link
+      key={l.href}
+      href={l.href}
+      aria-current={active === l.href ? "page" : undefined}
+      className="text-ink-soft hover:text-ink aria-[current=page]:text-ink"
+    >
+      {l.label}
+    </Link>
+  ));
   return (
-    <header className="bg-background relative flex h-[72px] items-center justify-between border-b px-20">
+    <header className="bg-background relative flex h-16 items-center justify-between border-b px-4 lg:h-[72px] lg:px-20">
       <div className="flex items-center gap-10">
         <Logo />
-        <nav className="flex gap-8 text-sm font-medium">
-          {links.map((l) => (
-            <Link
-              key={l.href}
-              href={l.href}
-              aria-current={active === l.href ? "page" : undefined}
-              className="text-ink-soft hover:text-ink aria-[current=page]:text-ink"
-            >
-              {l.label}
-            </Link>
-          ))}
-        </nav>
+        <nav className="hidden gap-8 text-sm font-medium lg:flex">{nav}</nav>
       </div>
       {/* usePathname() is runtime data: stream it in so pages stay prerenderable (Cache Components). */}
-      <Suspense fallback={<div className="h-10" aria-hidden />}>
-        <HeaderAccount reminder={reminder} />
-      </Suspense>
+      <div className="hidden lg:block">
+        <Suspense fallback={<div className="h-10" aria-hidden />}>
+          <HeaderAccount reminder={reminder} />
+        </Suspense>
+      </div>
+      <MobileMenu>
+        <nav className="flex flex-col gap-4 text-base font-medium">{nav}</nav>
+        <div className="border-t pt-4 [&>div]:flex-wrap">
+          <Suspense fallback={<div className="h-10" aria-hidden />}>
+            <HeaderAccount reminder={reminder} />
+          </Suspense>
+        </div>
+      </MobileMenu>
     </header>
   );
 }

@@ -41,7 +41,7 @@ export function SavedGrid({ cards }: { cards: ListingCardProps[] }) {
         </Link>
       </div>
 
-      <ul className="grid grid-cols-4 gap-8">
+      <ul className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
         {cards.map((card) => {
           const isPicked = picked.includes(card.id);
           return (

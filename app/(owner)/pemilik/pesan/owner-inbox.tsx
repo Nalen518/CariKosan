@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Calendar, Check, Info, PaperPlaneRight } from "@phosphor-icons/react";
+import { Calendar, CaretLeft, Check, Info, PaperPlaneRight } from "@phosphor-icons/react";
 import { Alert } from "@/components/alert";
 import { StatusBadge } from "@/components/status-badge";
 import { buttonVariants } from "@/components/ui/button";
@@ -84,9 +84,12 @@ export function OwnerInbox({ myId }: { myId: string }) {
   const current = (inbox.data?.data ?? []).find((t) => t.id === selected) ?? threads[0] ?? null;
 
   return (
-    <div className="flex h-screen">
-      <section className="bg-background flex w-[380px] shrink-0 flex-col overflow-y-auto border-r">
-        <div className="flex flex-col gap-4 px-6 pt-8 pb-5">
+    // below lg: the list, or the open conversation with a back button (one pane at a time)
+    <div className="flex h-[calc(100dvh-65px)] lg:h-screen">
+      <section
+        className={`bg-background flex w-full shrink-0 flex-col overflow-y-auto border-r lg:w-[380px] ${selected ? "max-lg:hidden" : ""}`}
+      >
+        <div className="flex flex-col gap-4 px-4 pt-6 pb-5 lg:px-6 lg:pt-8">
           <h1 className="page-title">Pesan masuk</h1>
           <div className="flex flex-wrap gap-2">
             {(
@@ -159,22 +162,32 @@ export function OwnerInbox({ myId }: { myId: string }) {
         </ul>
       </section>
 
-      {current ? (
-        <Thread
-          key={current.id}
-          thread={current}
-          myId={myId}
-          request={requestFor(current)}
-          onActivity={() => {
-            void queryClient.invalidateQueries({ queryKey: ["inbox"] });
-            void queryClient.invalidateQueries({ queryKey: ["calendar"] });
-          }}
-        />
-      ) : (
-        <section className="grid flex-1 place-items-center">
-          <p className="text-ink-soft text-sm">Pilih percakapan di kiri.</p>
-        </section>
-      )}
+      <div className={`flex min-w-0 flex-1 flex-col ${selected ? "" : "max-lg:hidden"}`}>
+        <button
+          type="button"
+          onClick={() => setSelected(null)}
+          className="bg-background text-ink flex items-center gap-1 border-b px-4 py-3 text-sm font-medium lg:hidden"
+        >
+          <CaretLeft size={16} aria-hidden />
+          Semua pesan
+        </button>
+        {current ? (
+          <Thread
+            key={current.id}
+            thread={current}
+            myId={myId}
+            request={requestFor(current)}
+            onActivity={() => {
+              void queryClient.invalidateQueries({ queryKey: ["inbox"] });
+              void queryClient.invalidateQueries({ queryKey: ["calendar"] });
+            }}
+          />
+        ) : (
+          <section className="grid flex-1 place-items-center">
+            <p className="text-ink-soft text-sm">Pilih percakapan di kiri.</p>
+          </section>
+        )}
+      </div>
     </div>
   );
 }
@@ -299,7 +312,7 @@ function Thread({
 
   return (
     <section className="flex min-w-0 flex-1 flex-col" aria-label={`Percakapan dengan ${name}`}>
-      <div className="bg-background flex items-center gap-3 border-b px-7 py-5">
+      <div className="bg-background flex flex-wrap items-center gap-3 border-b px-4 py-4 lg:px-7 lg:py-5">
         <span className={`${avatar} size-11 text-xs`}>{initials(name)}</span>
         <div className="flex flex-1 flex-col">
           <h2 className="text-ink text-xl leading-7 font-semibold">{name}</h2>
@@ -311,13 +324,13 @@ function Thread({
           </StatusBadge>
         )}
       </div>
-      <div className="flex flex-1 flex-col gap-4 overflow-y-auto p-7">
+      <div className="flex flex-1 flex-col gap-4 overflow-y-auto p-4 lg:p-7">
         {items.map((m) => {
           const mine = m.senderId === myId;
           return (
             <div key={m.id} className={`flex flex-col gap-1 ${mine ? "items-end" : "items-start"}`}>
               <p
-                className={`max-w-[520px] rounded-lg px-3.5 py-2.5 text-sm whitespace-pre-line ${mine ? "bg-ink text-white" : "bg-background text-ink border"}`}
+                className={`max-w-[85%] rounded-lg px-3.5 py-2.5 text-sm whitespace-pre-line lg:max-w-[520px] ${mine ? "bg-ink text-white" : "bg-background text-ink border"}`}
               >
                 <span className="sr-only">{mine ? "Kamu: " : `${name}: `}</span>
                 {m.body}
@@ -352,7 +365,7 @@ function Thread({
         <div ref={bottom} />
       </div>
       <form
-        className="bg-background flex flex-col gap-3 border-t px-7 py-4"
+        className="bg-background flex flex-col gap-3 border-t px-4 py-4 lg:px-7"
         onSubmit={(e) => {
           e.preventDefault();
           void send(false);

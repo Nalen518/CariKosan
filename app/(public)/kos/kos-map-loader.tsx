@@ -6,7 +6,7 @@ import dynamic from "next/dynamic";
 export const KosMapLoader = dynamic(() => import("./kos-map"), {
   ssr: false,
   loading: () => (
-    <div className="bg-placeholder grid h-[calc(100vh-137px)] min-h-[600px] place-items-center">
+    <div className="bg-placeholder grid h-[55vh] place-items-center lg:h-[calc(100vh-137px)] lg:min-h-[600px]">
       <p className="text-ink-soft text-sm">Memuat peta…</p>
     </div>
   ),

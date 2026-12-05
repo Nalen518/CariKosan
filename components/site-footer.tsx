@@ -34,7 +34,7 @@ const columns = [
 // roofline = Figma "Roofline strip": quiet pages only (About, Write review)
 export function SiteFooter({ roofline = false }: { roofline?: boolean }) {
   return (
-    <footer className="bg-cream relative flex flex-col gap-8 border-t px-20 pt-12 pb-10">
+    <footer className="bg-cream relative flex flex-col gap-8 border-t px-4 pt-12 pb-10 lg:px-20">
       {roofline && (
         <div
           aria-hidden
@@ -45,12 +45,12 @@ export function SiteFooter({ roofline = false }: { roofline?: boolean }) {
           </div>
         </div>
       )}
-      <div className="flex items-start justify-between">
+      <div className="flex flex-col items-start justify-between gap-8 lg:flex-row">
         <div className="flex flex-col gap-3">
           <Logo />
           <p className="text-ink-soft text-sm">Kos terverifikasi untuk mahasiswa Jogja.</p>
         </div>
-        <div className="flex gap-16 text-sm">
+        <div className="flex flex-wrap gap-x-16 gap-y-8 text-sm">
           {columns.map((c) => (
             <div key={c.title} className="flex flex-col gap-2.5">
               <p className="text-ink font-semibold">{c.title}</p>

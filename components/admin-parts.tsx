@@ -31,7 +31,7 @@ export function FilterPills({ items, active = 0 }: { items: string[]; active?: n
 
 export const row =
   "flex w-full items-center gap-4 border-b border-l-[3px] border-l-transparent px-4 py-3.5 text-left last:border-b-0 aria-[current=true]:border-l-primary aria-[current=true]:bg-cream";
-export const panel = "bg-background flex shrink-0 flex-col gap-4 rounded-lg border p-6";
+export const panel = "bg-background flex shrink-0 flex-col gap-4 rounded-lg border p-4 sm:p-6";
 
 export function NoteField({ label, placeholder }: { label: string; placeholder: string }) {
   return (

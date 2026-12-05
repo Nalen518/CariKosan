@@ -277,10 +277,10 @@ export function AiSearch() {
   };
 
   return (
-    <main className="mx-auto flex w-full max-w-[1440px] items-start gap-8 px-20 pt-6 pb-12">
+    <main className="mx-auto flex w-full max-w-[1440px] flex-col items-stretch gap-8 px-4 pt-6 pb-12 lg:flex-row lg:items-start lg:px-20">
       <aside
         aria-label="Cari pakai AI"
-        className="bg-background sticky top-6 flex max-h-[calc(100vh-48px)] w-[400px] shrink-0 flex-col gap-4 rounded-lg border p-5"
+        className="bg-background flex max-h-[70vh] w-full shrink-0 flex-col gap-4 rounded-lg border p-4 lg:sticky lg:top-6 lg:max-h-[calc(100vh-48px)] lg:w-[400px] lg:p-5"
       >
         <div className="flex items-center justify-between">
           <h2 className="text-ink font-semibold">Cari pakai AI</h2>
@@ -381,7 +381,7 @@ export function AiSearch() {
         </Alert>
       </aside>
 
-      <section className="flex w-[848px] flex-col gap-5">
+      <section className="flex w-full min-w-0 flex-col gap-5 lg:w-[848px]">
         {!last ? (
           <div className="bg-background flex flex-col gap-2 rounded-lg border p-6">
             <h1 className="text-ink text-[28px] leading-9 font-bold tracking-[-0.25px]">
@@ -399,7 +399,7 @@ export function AiSearch() {
           </div>
         ) : (
           <>
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-col gap-1">
                 <h1 className="text-ink text-[28px] leading-9 font-bold tracking-[-0.25px]">
                   {last.type === "out_of_scope"
@@ -446,7 +446,9 @@ export function AiSearch() {
             )}
 
             {relaxed.length === 0 && results.length > 0 && (
-              <div className="grid w-[824px] grid-cols-2 gap-6">{results.map(card)}</div>
+              <div className="grid w-full grid-cols-1 gap-6 sm:grid-cols-2 lg:w-[824px]">
+                {results.map(card)}
+              </div>
             )}
 
             {relaxed.length > 0 && results.length > 0 && (
@@ -456,7 +458,9 @@ export function AiSearch() {
                 <p className="text-ink-soft text-sm">
                   {relaxed.map((r) => r.explanation).join(", ")}. Kriteria lain tetap sama.
                 </p>
-                <div className="grid w-[824px] grid-cols-2 gap-6">{results.map(card)}</div>
+                <div className="grid w-full grid-cols-1 gap-6 sm:grid-cols-2 lg:w-[824px]">
+                  {results.map(card)}
+                </div>
               </div>
             )}
 
@@ -469,7 +473,7 @@ export function AiSearch() {
             )}
 
             {picked.length > 0 && (
-              <div className="bg-ink sticky bottom-6 flex items-center justify-between gap-4 rounded-[14px] py-3.5 pr-3.5 pl-5">
+              <div className="bg-ink sticky bottom-6 flex flex-wrap items-center justify-between gap-4 rounded-[14px] py-3.5 pr-3.5 pl-5">
                 <p className="text-sm font-semibold text-white">
                   {picked.length} kos dipilih:{" "}
                   {picked.map((id) => byId.get(id)?.kosName ?? "").join(", ")}

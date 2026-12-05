@@ -44,8 +44,8 @@ async function Settings() {
   ]);
 
   return (
-    <div className="flex items-start gap-6">
-      <div className="flex w-[628px] flex-col gap-6">
+    <div className="flex flex-col items-stretch gap-6 lg:flex-row lg:items-start">
+      <div className="flex w-full flex-col gap-6 lg:w-[628px]">
         <ProfileForm me={me} />
         {/* ME-05: admins cannot delete themselves via this endpoint */}
         <AccountActions canDelete={me.role !== "admin"} />

@@ -43,8 +43,8 @@ async function Body({
   const already = viewing && reviews.data.some((r) => r.listing.id === viewing.listing.id);
 
   return (
-    <div className="flex items-start gap-8">
-      <div className="bg-background flex w-[868px] flex-col gap-6 rounded-lg border p-6">
+    <div className="flex flex-col items-stretch gap-8 lg:flex-row lg:items-start">
+      <div className="bg-background flex w-full flex-col gap-6 rounded-lg border p-4 sm:p-6 lg:w-[868px]">
         {!viewing ? (
           <Alert tone="warning" title="Viewing-nya nggak ketemu">
             Ulasan cuma bisa ditulis dari viewing yang sudah selesai. Pilih dari halaman Viewing
@@ -79,7 +79,7 @@ async function Body({
         )}
       </div>
 
-      <aside className="flex w-[380px] flex-col gap-4">
+      <aside className="flex w-full flex-col gap-4 lg:w-[380px]">
         <section className="bg-background flex flex-col gap-4 rounded-lg border p-6">
           <h2 className="text-ink font-semibold">Ulasan yang membantu</h2>
           <ul className="flex flex-col gap-4">
@@ -104,7 +104,7 @@ export default function Page(props: PageProps<"/akun/ulasan/tulis">) {
   return (
     <div className="paper-grain bg-cream flex min-h-full flex-col">
       <SiteHeader />
-      <main className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-col gap-6 px-20 pt-6 pb-[72px]">
+      <main className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-col gap-6 px-4 pt-6 pb-[72px] lg:px-20">
         <Link href="/akun/viewing" className={`${buttonVariants({ variant: "ghost" })} self-start`}>
           Kembali ke viewing saya
         </Link>

@@ -48,8 +48,8 @@ export function ModerationQueue() {
           Antrean kosong. Semua listing sudah dicek.
         </p>
       ) : (
-        <div className="flex items-start gap-5">
-          <ul className="bg-background flex-1 overflow-hidden rounded-lg border">
+        <div className="flex flex-col items-stretch gap-5 lg:flex-row lg:items-start">
+          <ul className="bg-background min-w-0 flex-1 overflow-hidden rounded-lg border">
             {items.map((l) => (
               <li key={l.id}>
                 <button
@@ -120,7 +120,7 @@ function Review({ l, onDone }: { l: AdminListing; onDone: () => void }) {
   }
 
   return (
-    <section className={`${panel} w-[440px]`}>
+    <section className={`${panel} w-full lg:w-[440px]`}>
       <h2 className="text-ink text-xl leading-7 font-semibold">{l.kosName ?? "Tanpa nama"}</h2>
       <p className="text-ink-soft text-sm">{l.title}</p>
       <p className="text-ink-soft flex items-center gap-2 text-sm">

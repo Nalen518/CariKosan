@@ -125,7 +125,7 @@ export function OwnerCalendar() {
 
   return (
     <>
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <div className="flex flex-1 flex-col gap-1">
           <h1 className="page-title">Jadwal viewing</h1>
           <p className="text-ink-soft text-sm">
@@ -175,9 +175,9 @@ export function OwnerCalendar() {
         </Alert>
       )}
 
-      <div className="flex items-start gap-5">
-        <div className="bg-background flex-1 overflow-hidden rounded-lg border">
-          <table className="w-full table-fixed border-collapse">
+      <div className="flex flex-col items-stretch gap-5 lg:flex-row lg:items-start">
+        <div className="bg-background min-w-0 flex-1 overflow-x-auto rounded-lg border">
+          <table className="w-full min-w-[720px] table-fixed border-collapse">
             <caption className="sr-only">Jadwal viewing minggu ini</caption>
             <thead>
               <tr className="border-b">
@@ -239,7 +239,7 @@ export function OwnerCalendar() {
           </table>
         </div>
 
-        <aside className="bg-background flex w-[332px] shrink-0 flex-col gap-4 rounded-lg border p-6">
+        <aside className="bg-background flex w-full shrink-0 flex-col gap-4 rounded-lg border p-4 lg:w-[332px] lg:p-6">
           {selected ? (
             <Details key={selected.id} v={selected} onDone={refresh} />
           ) : (
@@ -271,7 +271,7 @@ export function OwnerCalendar() {
         </aside>
       </div>
 
-      <ul className="mt-auto flex gap-4">
+      <ul className="mt-auto flex flex-wrap gap-4">
         {legend.map(([bg, label]) => (
           <li key={label} className="text-muted-foreground flex items-center gap-2 text-xs">
             <span className={`size-3.5 rounded-[3px] ${bg}`} />

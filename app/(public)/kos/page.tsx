@@ -119,7 +119,7 @@ const money = (v?: string) => (v ? Number(v).toLocaleString("id-ID") : "");
 function FilterPanel({ query, campuses }: { query: Query; campuses: Campus[] }) {
   const facilities = new Set(query.facilities?.split(",") ?? []);
   return (
-    <FilterForm className="peer bg-background flex w-[320px] shrink-0 flex-col gap-6 rounded-lg border p-6">
+    <FilterForm className="peer bg-background flex w-full shrink-0 flex-col gap-6 rounded-lg border p-4 lg:w-[320px] lg:p-6">
       <div className="flex items-center justify-between">
         <h2 className="text-ink text-xl leading-7 font-semibold">Filter</h2>
         <ResetButton className={buttonVariants({ variant: "ghost" })} />
@@ -283,12 +283,12 @@ function FilterView({
   const sorts = SORTS.filter((s) => s.value !== "distance" || campus);
   const { page: _page, ...withoutPage } = query; // eslint-disable-line @typescript-eslint/no-unused-vars
   return (
-    <main className="mx-auto flex w-full max-w-[1440px] items-start gap-8 px-20 pt-6 pb-16">
+    <main className="mx-auto flex w-full max-w-[1440px] flex-col items-stretch gap-8 px-4 pt-6 pb-16 lg:flex-row lg:items-start lg:px-20">
       <FilterPanel query={query} campuses={campuses} />
 
       {/* Dimmed while the filter form is applying a change (FilterForm sets aria-busy). */}
-      <section className="flex w-[928px] flex-col gap-5 transition-opacity peer-aria-busy:pointer-events-none peer-aria-busy:opacity-50">
-        <div className="flex items-center justify-between">
+      <section className="flex w-full min-w-0 flex-col gap-5 transition-opacity peer-aria-busy:pointer-events-none peer-aria-busy:opacity-50 lg:w-[928px]">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-col gap-1">
             <h1 className="text-ink text-[28px] leading-9 font-bold tracking-[-0.25px]">
               {result.total} kos ditemukan
@@ -337,7 +337,7 @@ function FilterView({
         </div>
 
         {result.data.length ? (
-          <Reveal className="grid grid-cols-3 gap-5">
+          <Reveal className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {result.data.map((l) => (
               <ListingCard key={l.id} {...toCardProps(l, campus?.shortName)} />
             ))}
@@ -383,7 +383,7 @@ function MapView({ query, campuses }: { query: Query; campuses: Campus[] }) {
   const { page: _page, sort: _sort, ...mapQuery } = query; // eslint-disable-line @typescript-eslint/no-unused-vars
   return (
     <main className="flex flex-col">
-      <div className="bg-background/70 flex flex-wrap items-center gap-2 border-b px-20 py-3">
+      <div className="bg-background/70 flex flex-wrap items-center gap-2 border-b px-4 py-3 lg:px-20">
         <Link
           href={`/kos${toQueryString(query)}`}
           className={buttonVariants({ variant: "outline" })}

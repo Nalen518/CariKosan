@@ -91,8 +91,8 @@ export function ReportsQueue() {
           {status === "open" ? "Nggak ada laporan baru." : "Belum ada laporan yang selesai."}
         </p>
       ) : (
-        <div className="flex items-start gap-5">
-          <ul className="bg-background flex-1 overflow-hidden rounded-lg border">
+        <div className="flex flex-col items-stretch gap-5 lg:flex-row lg:items-start">
+          <ul className="bg-background min-w-0 flex-1 overflow-hidden rounded-lg border">
             {groups.map((g) => {
               const first = g.reports[0]!;
               const latest = g.reports.reduce((a, b) => (a.createdAt > b.createdAt ? a : b));
@@ -170,7 +170,7 @@ function Detail({ group, onDone }: { group: Group; onDone: () => void }) {
   }
 
   return (
-    <section className={`${panel} w-[460px]`}>
+    <section className={`${panel} w-full lg:w-[460px]`}>
       <div className="flex items-center justify-between gap-2">
         <h2 className="text-ink text-xl leading-7 font-semibold">
           {first.targetName ?? (isListing ? "Listing" : "Pemilik")}

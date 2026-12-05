@@ -129,9 +129,9 @@ export function AiLogs() {
           }}
         />
       </div>
-      <div className="flex items-start gap-5">
-        <div className="bg-background flex-1 overflow-hidden rounded-lg border">
-          <table className="w-full border-collapse text-left text-sm">
+      <div className="flex flex-col items-stretch gap-5 lg:flex-row lg:items-start">
+        <div className="bg-background min-w-0 flex-1 overflow-x-auto rounded-lg border">
+          <table className="w-full min-w-[640px] border-collapse text-left text-sm">
             <thead className="bg-cream text-muted-foreground text-xs">
               <tr>
                 {["Waktu", "Pengguna", "Pertanyaan", "Kelas"].map((h) => (
@@ -217,7 +217,7 @@ function Detail({ l, onDone }: { l: AiLogItem; onDone: () => void }) {
   }
 
   return (
-    <section className={`${panel} w-[420px]`}>
+    <section className={`${panel} w-full lg:w-[420px]`}>
       <div className="flex items-center justify-between">
         <h2 className="text-ink text-xl leading-7 font-semibold">Pencarian {userLabel(l)}</h2>
         {BADGE[l.classification]}
