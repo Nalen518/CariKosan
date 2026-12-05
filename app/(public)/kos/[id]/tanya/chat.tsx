@@ -166,7 +166,7 @@ export function Chat({
 
   return (
     <>
-      <div className="flex flex-1 flex-col items-center gap-3 overflow-y-auto px-6 pt-5 pb-4">
+      <div className="flex flex-1 flex-col items-center gap-3 overflow-y-auto px-4 pt-5 pb-4 sm:px-6">
         {loading && <p className="text-muted-foreground text-xs">Memuat chat…</p>}
         {!loading && !items.length && (
           <p className="text-ink-soft text-center text-sm">
@@ -218,7 +218,7 @@ export function Chat({
       </div>
 
       <form
-        className="flex flex-col gap-3 border-t px-6 pt-4 pb-5"
+        className="flex flex-col gap-3 border-t px-4 pt-4 pb-5 sm:px-6"
         onSubmit={(e) => {
           e.preventDefault();
           void send(false);

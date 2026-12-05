@@ -118,7 +118,7 @@ export function Users() {
         }
       />
       <div className="flex flex-wrap items-center gap-2">
-        <label className="border-border-strong bg-background focus-within:border-ring flex h-10 w-[260px] items-center gap-2 rounded-md border px-3">
+        <label className="border-border-strong bg-background focus-within:border-ring flex h-10 w-full items-center gap-2 rounded-md border px-3 sm:w-[260px]">
           <MagnifyingGlass size={18} className="text-icon" aria-hidden />
           <input
             type="search"
@@ -143,9 +143,9 @@ export function Users() {
           }}
         />
       </div>
-      <div className="flex items-start gap-5">
-        <div className="bg-background flex-1 overflow-hidden rounded-lg border">
-          <table className="w-full border-collapse text-left text-sm">
+      <div className="flex flex-col items-stretch gap-5 lg:flex-row lg:items-start">
+        <div className="bg-background min-w-0 flex-1 overflow-x-auto rounded-lg border">
+          <table className="w-full min-w-[640px] border-collapse text-left text-sm">
             <thead className="bg-cream text-muted-foreground text-xs">
               <tr>
                 {["Pengguna", "Peran", "Status"].map((h) => (
@@ -250,7 +250,7 @@ function Detail({ u, onDone }: { u: AdminUser; onDone: () => void }) {
 
   const isAdmin = u.role === "admin";
   return (
-    <section className={`${panel} w-[400px]`}>
+    <section className={`${panel} w-full lg:w-[400px]`}>
       <div className="flex items-center gap-3">
         <span className="bg-muted text-ink-soft grid size-12 place-items-center rounded-full text-sm">
           {initials(u.displayName ?? "?")}

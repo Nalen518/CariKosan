@@ -11,7 +11,10 @@ const tabs = [
 
 export function AccountTabs({ active }: { active: string }) {
   return (
-    <nav aria-label="Akun saya" className="flex gap-8 border-b">
+    <nav
+      aria-label="Akun saya"
+      className="flex gap-6 overflow-x-auto border-b whitespace-nowrap lg:gap-8"
+    >
       {tabs.map(({ href, label, icon: Icon }) => (
         <Link
           key={href}

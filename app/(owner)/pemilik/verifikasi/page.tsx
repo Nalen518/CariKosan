@@ -50,7 +50,7 @@ const safety = [
   },
 ];
 
-const card = "bg-background rounded-lg border p-6";
+const card = "bg-background rounded-lg border p-4 sm:p-6";
 
 type Step = { title: string; note: string; state: "done" | "current" | "todo" };
 
@@ -108,17 +108,17 @@ async function Status() {
         </Alert>
       )}
 
-      <ol className="bg-background flex items-center gap-3 rounded-lg border px-6 py-5">
+      <ol className="bg-background flex flex-col items-start gap-3 rounded-lg border px-4 py-5 lg:flex-row lg:items-center lg:px-6">
         {steps(v).map((s, i) => (
           <li
             key={s.title}
             aria-current={s.state === "current" ? "step" : undefined}
-            className={`flex items-center gap-3 ${i > 0 ? "flex-1" : ""}`}
+            className={`flex items-center gap-3 ${i > 0 ? "lg:flex-1" : ""}`}
           >
             {i > 0 && (
               <span
                 aria-hidden
-                className={`h-0.5 flex-1 ${s.state === "todo" ? "bg-border" : "bg-primary"}`}
+                className={`hidden h-0.5 flex-1 lg:block ${s.state === "todo" ? "bg-border" : "bg-primary"}`}
               />
             )}
             <span className="flex items-center gap-3">
@@ -146,9 +146,9 @@ async function Status() {
         ))}
       </ol>
 
-      <div className="flex items-start gap-6">
-        <section className={`${card} flex w-[652px] flex-col gap-4`}>
-          <div className="flex items-center justify-between">
+      <div className="flex flex-col items-stretch gap-6 lg:flex-row lg:items-start">
+        <section className={`${card} flex w-full flex-col gap-4 lg:w-[652px]`}>
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-ink text-xl leading-7 font-semibold">
               {approved ? "KTP kamu" : pending ? "KTP yang kamu kirim" : "Kirim foto KTP"}
             </h2>
@@ -209,7 +209,7 @@ async function Status() {
           </div>
         </section>
 
-        <section className={`${card} flex w-[420px] flex-col gap-4`}>
+        <section className={`${card} flex w-full flex-col gap-4 lg:w-[420px]`}>
           <h2 className="text-ink text-xl leading-7 font-semibold">Data KTP kamu aman</h2>
           <ul className="flex flex-col gap-4">
             {safety.map(({ icon: Icon, title, body }) => (

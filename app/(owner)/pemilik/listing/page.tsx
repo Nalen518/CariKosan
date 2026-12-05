@@ -116,7 +116,7 @@ async function Listings() {
     <>
       <VerificationBanner status={verification.status} />
 
-      <div className="grid grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         {stats.map((s) => (
           <div key={s.label} className="bg-background flex flex-col gap-1.5 rounded-lg border p-5">
             <p className="text-ink-soft text-sm">{s.label}</p>
@@ -138,8 +138,8 @@ async function Listings() {
           </Link>
         </div>
       ) : (
-        <div className="bg-background overflow-hidden rounded-lg border">
-          <table className="w-full border-collapse text-left">
+        <div className="bg-background overflow-x-auto rounded-lg border">
+          <table className="w-full min-w-[760px] border-collapse text-left">
             <thead className="bg-cream text-muted-foreground text-xs">
               <tr>
                 <th scope="col" className="w-[340px] py-3 pl-5 font-medium">
@@ -230,7 +230,7 @@ async function Listings() {
 export default function Page() {
   return (
     <ConsoleShell console="owner" active="/pemilik/listing">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-col gap-1">
           <h1 className="page-title">Kos saya</h1>
           <p className="text-ink-soft text-sm">Satu baris = satu tipe kamar.</p>

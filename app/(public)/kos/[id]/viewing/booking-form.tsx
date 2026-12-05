@@ -203,7 +203,7 @@ export function BookingForm({
         </Alert>
       )}
 
-      <div className="mt-auto flex gap-3">
+      <div className="mt-auto flex flex-wrap gap-3">
         <Link
           href={rescheduleId ? "/akun/viewing" : `/kos/${listingId}`}
           className={buttonVariants({ variant: "outline", size: "lg" })}

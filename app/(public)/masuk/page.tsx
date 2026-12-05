@@ -19,9 +19,9 @@ const perks = [
 
 export default function Page({ searchParams }: PageProps<"/masuk">) {
   return (
-    <div className="bg-background flex min-h-screen">
-      <section className="paper-grain bg-cream relative flex flex-1 flex-col gap-24 overflow-hidden py-12 pr-16 pl-20">
-        <div className="absolute inset-x-0 bottom-0 h-[420px]">
+    <div className="bg-background flex min-h-screen flex-col lg:flex-row">
+      <section className="paper-grain bg-cream relative flex flex-col gap-6 overflow-hidden px-4 py-6 lg:flex-1 lg:gap-24 lg:py-12 lg:pr-16 lg:pl-20">
+        <div className="absolute inset-x-0 bottom-0 hidden h-[420px] lg:block">
           <Image
             src="/images/hero-jogja-street.png"
             alt=""
@@ -40,7 +40,7 @@ export default function Page({ searchParams }: PageProps<"/masuk">) {
             <br />
             atau kelola kosmu.
           </p>
-          <ul className="flex flex-col gap-6">
+          <ul className="hidden flex-col gap-6 lg:flex">
             {perks.map(({ icon: Icon, text }) => (
               <li key={text} className="text-ink-soft flex items-center gap-3">
                 <Icon size={22} className="text-primary" aria-hidden />
@@ -51,7 +51,7 @@ export default function Page({ searchParams }: PageProps<"/masuk">) {
         </div>
       </section>
 
-      <main className="relative flex w-[640px] shrink-0 flex-col items-center justify-center">
+      <main className="relative flex w-full flex-1 shrink-0 flex-col items-center justify-center px-4 pt-8 pb-24 lg:w-[640px] lg:flex-none lg:py-0">
         {/* Cache Components: request data (searchParams) must be read inside <Suspense> */}
         <Suspense fallback={null}>
           <Mode searchParams={searchParams} />

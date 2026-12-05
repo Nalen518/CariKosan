@@ -58,9 +58,12 @@ async function Reviews() {
       <h2 className="text-ink text-xl leading-7 font-semibold">{reviews.length} ulasan</h2>
       <ul className="flex flex-col gap-6">
         {reviews.map((r) => (
-          <li key={r.id} className="bg-background flex flex-col gap-3.5 rounded-lg border p-6">
-            <div className="flex items-center gap-3.5">
-              <div className="flex flex-1 flex-col gap-1">
+          <li
+            key={r.id}
+            className="bg-background flex flex-col gap-3.5 rounded-lg border p-4 sm:p-6"
+          >
+            <div className="flex flex-wrap items-center gap-3.5">
+              <div className="flex min-w-0 flex-1 flex-col gap-1">
                 <p className="text-ink font-semibold">{r.listing.title}</p>
                 <p className="text-muted-foreground text-xs">
                   Ditulis {dateLabel(r.createdAt)}.

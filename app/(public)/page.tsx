@@ -86,7 +86,7 @@ export default function Page() {
         <HeroMotion
           examples={examples}
           prefix={PREFIX}
-          className="bg-cream relative h-[720px] overflow-hidden"
+          className="bg-cream relative flex flex-col overflow-hidden lg:block lg:h-[720px]"
         >
           <Image
             src="/images/hero-jogja-street.png"
@@ -98,7 +98,7 @@ export default function Page() {
             className="object-cover"
             data-hero="image"
           />
-          <div className="from-cream/92 via-cream/75 to-cream/0 absolute inset-0 bg-linear-to-r via-42% to-62%" />
+          <div className="from-cream/92 via-cream/75 to-cream/0 max-lg:via-cream/88 max-lg:to-cream/80 absolute inset-0 bg-linear-to-r via-42% to-62%" />
           {birds.map((b, i) => (
             <svg
               key={i}
@@ -119,9 +119,9 @@ export default function Page() {
           ))}
           <div
             data-hero="copy"
-            className="absolute top-[102px] left-[120px] flex w-[600px] flex-col items-start gap-5"
+            className="relative flex flex-col items-start gap-5 px-4 pt-10 pb-6 lg:absolute lg:top-[102px] lg:left-[120px] lg:w-[600px] lg:p-0"
           >
-            <h1 className="text-ink font-serif text-[68px] leading-[72px] tracking-[-1px]">
+            <h1 className="text-ink font-serif text-[44px] leading-[48px] tracking-[-1px] lg:text-[68px] lg:leading-[72px]">
               {words("Cari kos di Jogja,")}
               <br />
               <span className="relative inline-block">
@@ -151,7 +151,7 @@ export default function Page() {
               lengkap dengan harga all-in. Pemilik yang sudah dicek KTP-nya diberi tanda.
             </p>
             <AiHeroBox placeholder={PREFIX + examples[0]} />
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <span className="text-muted-foreground text-sm">Coba:</span>
               {suggestions.map((s) => (
                 <Link
@@ -170,7 +170,7 @@ export default function Page() {
           </div>
           <ul
             data-hero="strip"
-            className="bg-background/96 absolute bottom-8 left-[120px] flex gap-8 rounded-lg border px-6 py-4 shadow-md"
+            className="bg-background/96 relative mx-4 mb-8 flex flex-col gap-3 rounded-lg border px-6 py-4 shadow-md lg:absolute lg:bottom-8 lg:left-[120px] lg:m-0 lg:flex-row lg:gap-8"
           >
             {trust.map(({ icon: Icon, label }) => (
               <li key={label} className="text-ink flex items-center gap-2 text-sm font-medium">
@@ -186,8 +186,8 @@ export default function Page() {
           <SeasonalBanner />
         </Suspense>
 
-        <section className="flex flex-col gap-6 px-20 pt-12 pb-[72px]">
-          <div className="flex items-end justify-between">
+        <section className="flex flex-col gap-6 px-4 pt-12 pb-[72px] lg:px-20">
+          <div className="flex flex-wrap items-end justify-between gap-2">
             <div className="flex flex-col gap-1">
               <h2 className="text-ink text-[28px] leading-9 font-bold tracking-[-0.25px]">
                 Kos terverifikasi pilihan
@@ -206,11 +206,11 @@ export default function Page() {
           </Suspense>
         </section>
 
-        <section className="bg-cream flex flex-col gap-8 px-20 pt-16 pb-[72px]">
+        <section className="bg-cream flex flex-col gap-8 px-4 pt-16 pb-[72px] lg:px-20">
           <h2 className="text-ink text-[28px] leading-9 font-bold tracking-[-0.25px]">
             Kenapa cari kos di sini
           </h2>
-          <Reveal className="flex gap-8">
+          <Reveal className="flex flex-col gap-8 lg:flex-row">
             {reasons.map(({ icon: Icon, title, body }) => (
               <div key={title} className="flex flex-1 flex-col gap-3">
                 <span className="bg-background grid size-12 place-items-center rounded-[12px] border">

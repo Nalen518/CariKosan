@@ -79,7 +79,7 @@ function Card({ v, past, reviewed }: { v: Viewing; past: boolean; reviewed: bool
   const t = dateTile(v.start);
   const active = !past && (v.status === "requested" || v.status === "confirmed");
   return (
-    <li className="bg-background flex items-center gap-5 rounded-lg border p-5">
+    <li className="bg-background flex flex-wrap items-center gap-4 rounded-lg border p-4 sm:flex-nowrap sm:gap-5 sm:p-5">
       <p
         className={`flex h-[88px] w-[72px] shrink-0 flex-col items-center justify-center rounded-[12px] ${past ? "bg-muted text-ink-soft" : "bg-brand-subtle text-primary"}`}
       >
@@ -89,13 +89,13 @@ function Card({ v, past, reviewed }: { v: Viewing; past: boolean; reviewed: bool
         </span>
         <span className="text-ink-soft text-xs">{t.month}</span>
       </p>
-      <span className="bg-placeholder h-[72px] w-24 shrink-0 overflow-hidden rounded-md">
+      <span className="bg-placeholder hidden h-[72px] w-24 shrink-0 overflow-hidden rounded-md sm:block">
         {v.listing.coverPhotoUrl && (
           // eslint-disable-next-line @next/next/no-img-element -- Supabase Storage URL
           <img src={v.listing.coverPhotoUrl} alt="" className="size-full object-cover" />
         )}
       </span>
-      <div className="flex flex-1 flex-col gap-1">
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
         <Link href={`/kos/${v.listing.id}`} className="text-ink font-semibold hover:underline">
           {v.listing.kosName}
         </Link>
@@ -111,7 +111,7 @@ function Card({ v, past, reviewed }: { v: Viewing; past: boolean; reviewed: bool
         )}
         {badge(v, past)}
       </div>
-      <div className="flex flex-col items-end gap-2">
+      <div className="flex w-full flex-col items-start gap-2 sm:w-auto sm:items-end">
         {active ? (
           <UpcomingActions
             viewingId={v.id}

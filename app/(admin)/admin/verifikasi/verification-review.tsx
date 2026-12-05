@@ -20,7 +20,7 @@ import { dateLabel, timeLabel } from "@/lib/format-date";
 // API ADM-04 (each load is audited as verification.viewed, so it is fetched once and never cached
 // or refetched), ADM-05. Never log these values.
 
-const card = "bg-background rounded-lg border p-6";
+const card = "bg-background rounded-lg border p-4 sm:p-6";
 
 /** Figma shows the NIK with the third block hidden: "3404 1252 •••• 0003". */
 function maskNik(nik: string): string {
@@ -154,8 +154,8 @@ export function VerificationReview({ id }: { id: string }) {
         </>
       ) : (
         <>
-          <div className="flex items-start gap-6">
-            <section className={`${card} flex w-[500px] flex-col gap-4`}>
+          <div className="flex flex-col items-stretch gap-6 lg:flex-row lg:items-start">
+            <section className={`${card} flex w-full flex-col gap-4 lg:w-[500px]`}>
               <h2 className="text-ink text-xl leading-7 font-semibold">Foto KTP asli</h2>
               {v.imageUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element -- short-lived signed URL, not cached
@@ -211,8 +211,8 @@ export function VerificationReview({ id }: { id: string }) {
                       Cek manual, nggak ditolak otomatis
                     </p>
                   </div>
-                  <div className="overflow-hidden rounded-[12px] border">
-                    <table className="w-full border-collapse text-left">
+                  <div className="overflow-x-auto rounded-[12px] border">
+                    <table className="w-full min-w-[480px] border-collapse text-left">
                       <thead className="bg-cream text-muted-foreground text-xs">
                         <tr>
                           <th scope="col" className="w-[100px] py-3 pl-4 font-medium">
@@ -288,7 +288,7 @@ export function VerificationReview({ id }: { id: string }) {
                 </p>
               )}
             </div>
-            <div className="mb-6 flex gap-4">
+            <div className="mb-6 flex flex-wrap gap-4">
               <button
                 type="button"
                 disabled={busy}

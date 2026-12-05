@@ -79,8 +79,8 @@ export default function KosMap({
   const count = pins.data?.data.length;
 
   return (
-    <div className="flex h-[calc(100vh-137px)] min-h-[600px]">
-      <section className="flex w-[560px] shrink-0 flex-col gap-3 overflow-y-auto pt-5 pr-6 pb-6 pl-20">
+    <div className="flex flex-col lg:h-[calc(100vh-137px)] lg:min-h-[600px] lg:flex-row">
+      <section className="flex w-full shrink-0 flex-col gap-3 px-4 pt-5 pb-6 lg:w-[560px] lg:overflow-y-auto lg:pr-6 lg:pl-20">
         <h1
           className="text-ink text-[28px] leading-9 font-bold tracking-[-0.25px]"
           aria-live="polite"
@@ -133,7 +133,7 @@ export default function KosMap({
           ))}
         </ul>
       </section>
-      <div className="relative flex-1">
+      <div className="relative h-[55vh] max-lg:order-first lg:h-auto lg:flex-1">
         <MapContainer
           center={START}
           zoom={15}

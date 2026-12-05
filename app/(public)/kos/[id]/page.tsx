@@ -140,14 +140,14 @@ async function Detail({ params, searchParams }: PageProps<"/kos/[id]">) {
   const owner = listing.owner;
 
   return (
-    <main className="mx-auto flex w-full max-w-[1440px] flex-col gap-6 px-20 pt-6 pb-16">
+    <main className="mx-auto flex w-full max-w-[1440px] flex-col gap-6 px-4 pt-6 pb-16 lg:px-20">
       <Link href="/kos" className={`${buttonVariants({ variant: "ghost" })} self-start`}>
         Kembali ke pencarian
       </Link>
 
-      <div className="flex items-end justify-between">
+      <div className="flex flex-col items-start justify-between gap-4 lg:flex-row lg:items-end">
         <div className="flex flex-col gap-2.5">
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             {listing.ownerVerified ? (
               <span className="bg-success-subtle text-success flex items-center gap-1 rounded-full px-2 py-1 text-xs font-medium">
                 <ShieldCheck size={14} className="text-success-icon" aria-hidden />
@@ -169,7 +169,7 @@ async function Detail({ params, searchParams }: PageProps<"/kos/[id]">) {
           </div>
           <h1 className="page-title">{listing.kosName}</h1>
           <p className="text-ink-soft">{listing.title}</p>
-          <div className="flex items-center gap-4 text-sm">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
             <p className="text-ink-soft flex items-center gap-1.5">
               <MapPin size={18} aria-hidden />
               {listing.area}
@@ -193,7 +193,7 @@ async function Detail({ params, searchParams }: PageProps<"/kos/[id]">) {
             </p>
           </div>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <SaveButton
             listingId={id}
             name={listing.kosName}
@@ -207,7 +207,7 @@ async function Detail({ params, searchParams }: PageProps<"/kos/[id]">) {
         </div>
       </div>
 
-      <div className="grid h-[420px] grid-cols-[760px_1fr_1fr] grid-rows-2 gap-3">
+      <div className="grid h-[240px] grid-cols-1 grid-rows-2 gap-3 sm:h-[420px] sm:grid-cols-[2fr_1fr_1fr] lg:grid-cols-[760px_1fr_1fr]">
         <div className="bg-placeholder relative row-span-2 overflow-hidden rounded-lg">
           {cover && (
             // eslint-disable-next-line @next/next/no-img-element -- Supabase Storage URL
@@ -219,7 +219,10 @@ async function Detail({ params, searchParams }: PageProps<"/kos/[id]">) {
           )}
         </div>
         {[0, 1, 2, 3].map((i) => (
-          <div key={i} className="bg-placeholder relative overflow-hidden rounded-lg">
+          <div
+            key={i}
+            className="bg-placeholder relative hidden overflow-hidden rounded-lg sm:block"
+          >
             {thumbs[i] && (
               // eslint-disable-next-line @next/next/no-img-element -- Supabase Storage URL
               <img
@@ -238,9 +241,12 @@ async function Detail({ params, searchParams }: PageProps<"/kos/[id]">) {
         ))}
       </div>
 
-      <div className="flex items-start gap-8">
-        <div className="flex w-[848px] flex-col gap-6">
-          <nav className="flex gap-6 border-b text-sm" aria-label="Bagian listing">
+      <div className="flex flex-col items-stretch gap-8 lg:flex-row lg:items-start">
+        <div className="flex w-full min-w-0 flex-col gap-6 lg:w-[848px]">
+          <nav
+            className="flex gap-6 overflow-x-auto border-b text-sm whitespace-nowrap"
+            aria-label="Bagian listing"
+          >
             <Link
               href="#ringkasan"
               aria-current="true"
@@ -260,7 +266,7 @@ async function Detail({ params, searchParams }: PageProps<"/kos/[id]">) {
 
           <section className={`${card} flex flex-col gap-4`}>
             <h2 className="text-ink text-xl leading-7 font-semibold">Fasilitas</h2>
-            <ul className="grid grid-cols-4 gap-x-4 gap-y-4">
+            <ul className="grid grid-cols-2 gap-x-4 gap-y-4 lg:grid-cols-4">
               {listing.facilities.map((f) => {
                 const Icon = FACILITY_ICONS[f];
                 return (
@@ -373,7 +379,7 @@ async function Detail({ params, searchParams }: PageProps<"/kos/[id]">) {
           </section>
         </div>
 
-        <aside className="flex w-[400px] flex-col items-start gap-4">
+        <aside className="flex w-full flex-col items-start gap-4 lg:w-[400px]">
           <section className={`${card} flex w-full flex-col gap-3 text-sm`}>
             <h2 className="text-ink text-base font-semibold">Biaya per bulan</h2>
             <p className="flex justify-between">

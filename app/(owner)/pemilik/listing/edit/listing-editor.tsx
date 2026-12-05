@@ -30,7 +30,7 @@ import { createClient } from "@/lib/supabase/client";
 // OWN-07..10. Follows the API contract over Figma: contract fields (no "Lantai"/"Ukuran"), 20 photos
 // max, and an edited active listing is hidden until approved (it does not keep the old price).
 
-const card = "bg-background flex flex-col gap-4 rounded-lg border p-6";
+const card = "bg-background flex flex-col gap-4 rounded-lg border p-4 sm:p-6";
 const title = "text-ink text-xl leading-7 font-semibold";
 const box =
   "border-border-strong text-ink focus:border-ring h-11 w-full rounded-md border bg-white px-3 text-sm outline-none";
@@ -248,11 +248,11 @@ export function ListingEditor({
         </Alert>
       )}
 
-      <div className="flex items-start gap-6">
-        <div className="flex flex-1 flex-col gap-5">
+      <div className="flex flex-col items-stretch gap-6 lg:flex-row lg:items-start">
+        <div className="flex min-w-0 flex-1 flex-col gap-5">
           <section className={card}>
             <h2 className={title}>1. Info kamar</h2>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Field label="Nama kos">
                 <input
                   value={form.kosName}
@@ -356,7 +356,7 @@ export function ListingEditor({
             <p className="text-ink-soft text-sm">
               Semua biaya rutin wajib ditulis. Biaya yang nggak ditulis nggak boleh ditagih.
             </p>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Field label="Sewa kamar (Rp)">
                 <input
                   type="number"
@@ -469,7 +469,7 @@ export function ListingEditor({
                 Boleh bawa hewan
               </label>
             </fieldset>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Field label="Jam malam (kosongkan kalau bebas)">
                 <input
                   type="time"
@@ -494,7 +494,7 @@ export function ListingEditor({
           </section>
         </div>
 
-        <aside className="sticky top-6 flex w-[320px] shrink-0 flex-col gap-4">
+        <aside className="flex w-full shrink-0 flex-col gap-4 lg:sticky lg:top-6 lg:w-[320px]">
           <p className="text-ink-soft text-sm">Pratinjau</p>
           <ListingCard
             id={listing?.id ?? "baru"}
@@ -636,7 +636,7 @@ function PhotoSection({
 
   return (
     <section className={card}>
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className={title}>2. Foto</h2>
         <span className="text-muted-foreground text-xs">
           {photos.length} dari {MAX_PHOTOS_PER_LISTING} foto, minimal 3

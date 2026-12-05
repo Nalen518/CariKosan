@@ -39,8 +39,8 @@ export function Drawer({
         role="dialog"
         aria-modal="true"
         aria-label={label}
-        className={`bg-background animate-in slide-in-from-right absolute inset-y-0 right-0 flex w-[480px] flex-col shadow-[0_16px_40px_-8px_rgb(15_23_42/0.14)] duration-300 motion-reduce:animate-none ${
-          layout === "form" ? "gap-6 overflow-y-auto px-7 py-6" : ""
+        className={`bg-background animate-in slide-in-from-right absolute inset-y-0 right-0 flex w-full max-w-[480px] flex-col shadow-[0_16px_40px_-8px_rgb(15_23_42/0.14)] duration-300 motion-reduce:animate-none ${
+          layout === "form" ? "gap-6 overflow-y-auto px-4 py-6 sm:px-7" : ""
         }`}
       >
         {layout === "form" && (

@@ -88,8 +88,8 @@ export function VerificationList() {
         value={status}
         onChange={setStatus}
       />
-      <div className="bg-background overflow-hidden rounded-lg border">
-        <table className="w-full border-collapse text-left text-sm">
+      <div className="bg-background overflow-x-auto rounded-lg border">
+        <table className="w-full min-w-[640px] border-collapse text-left text-sm">
           <thead className="bg-cream text-muted-foreground text-xs">
             <tr>
               {[

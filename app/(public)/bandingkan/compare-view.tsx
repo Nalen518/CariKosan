@@ -270,7 +270,7 @@ export function CompareView() {
               e.preventDefault();
               void ask(draft, turns);
             }}
-            className="border-border-strong bg-background focus-within:border-ring flex w-[560px] items-center gap-3 rounded-md border py-2 pr-2 pl-3"
+            className="border-border-strong bg-background focus-within:border-ring flex w-full items-center gap-3 rounded-md border py-2 pr-2 pl-3 lg:w-[560px]"
           >
             {/* eslint-disable-next-line @next/next/no-img-element -- Figma "chat-ai" icon */}
             <img src="/images/icon-chat-ai.svg" alt="" width={20} height={20} />
@@ -298,8 +298,8 @@ export function CompareView() {
       {table.isPending ? (
         <p className="text-ink-soft text-sm">Memuat tabel…</p>
       ) : (
-        <div className="bg-background overflow-hidden rounded-lg border">
-          <table className="w-full table-fixed border-collapse">
+        <div className="bg-background overflow-x-auto rounded-lg border">
+          <table className="w-full min-w-[720px] table-fixed border-collapse">
             <caption className="sr-only">Perbandingan {rows.length} kos</caption>
             <colgroup>
               <col className="w-[240px]" />

@@ -120,8 +120,8 @@ export function AuditLog() {
           </label>
         </div>
       </div>
-      <div className="bg-background overflow-hidden rounded-lg border">
-        <table className="w-full border-collapse text-left text-sm">
+      <div className="bg-background overflow-x-auto rounded-lg border">
+        <table className="w-full min-w-[640px] border-collapse text-left text-sm">
           <thead className="bg-cream text-muted-foreground text-xs">
             <tr>
               {["Waktu", "Admin", "Tindakan", "Target", "Alasan"].map((h) => (

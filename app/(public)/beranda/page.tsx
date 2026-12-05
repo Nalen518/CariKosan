@@ -36,7 +36,7 @@ export default function Page() {
         <Suspense>
           <SeasonalBanner />
         </Suspense>
-        <section className="flex flex-col gap-5 px-20 pt-12 pb-[72px]">
+        <section className="flex flex-col gap-5 px-4 pt-12 pb-[72px] lg:px-20">
           <div className="flex flex-col gap-1">
             <h2 className="text-ink text-[28px] leading-9 font-bold tracking-[-0.25px]">
               Kos terverifikasi pilihan
@@ -60,16 +60,16 @@ async function Tenant() {
   const name = caller.profile.display_name?.split(" ")[0];
   return (
     <>
-      <section className="bg-cream flex flex-col gap-5 px-20 pt-10 pb-10">
+      <section className="bg-cream flex flex-col gap-5 px-4 pt-10 pb-10 lg:px-20">
         <h1 className="page-title">
           {name ? `Halo ${name}, lanjut cari kos?` : "Lanjut cari kos?"}
         </h1>
         <AiHeroBox
           placeholder="Misal: yang dekat FT UGM tapi ada parkir motor"
-          className="w-[860px]"
+          className="lg:w-[860px]"
         />
       </section>
-      <div className="flex items-start gap-6 px-20 pt-10">
+      <div className="flex flex-col items-stretch gap-6 px-4 pt-10 lg:flex-row lg:items-start lg:px-20">
         <NextViewing caller={caller} />
         <Saved caller={caller} />
       </div>
@@ -120,7 +120,7 @@ async function NextViewing({ caller }: { caller: Caller }) {
               )}
             </div>
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Link href="/akun/viewing" className={buttonVariants({ variant: "outline" })}>
               <Calendar aria-hidden />
               Atur ulang jadwal

@@ -45,11 +45,11 @@ export function UpcomingActions({
 
   if (proposal?.proposedBy === "owner") {
     return (
-      <div className="flex flex-col items-end gap-2">
-        <p className="text-ink-soft max-w-[240px] text-right text-xs">
+      <div className="flex flex-col items-start gap-2 sm:items-end">
+        <p className="text-ink-soft max-w-[240px] text-xs sm:text-right">
           Pemilik usul ganti ke <strong className="text-ink">{fullLabel(proposal.start)}</strong>
         </p>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <button
             type="button"
             disabled={busy}
@@ -79,9 +79,9 @@ export function UpcomingActions({
   }
 
   return (
-    <div className="flex flex-col items-end gap-2">
+    <div className="flex flex-col items-start gap-2 sm:items-end">
       {proposal?.proposedBy === "tenant" ? (
-        <p className="text-ink-soft max-w-[240px] text-right text-xs">
+        <p className="text-ink-soft max-w-[240px] text-xs sm:text-right">
           Kamu usul ganti ke {fullLabel(proposal.start)}. Nunggu jawaban pemilik.
         </p>
       ) : (
@@ -97,7 +97,7 @@ export function UpcomingActions({
         </Link>
       )}
       {confirming ? (
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <span className="text-ink-soft text-xs">Yakin batal?</span>
           <button
             type="button"

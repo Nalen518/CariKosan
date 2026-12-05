@@ -16,8 +16,8 @@ export async function SeasonalBanner() {
   const banner = seasonalBanner();
   if (!banner.active) return null;
   return (
-    <section className="px-20 pt-8">
-      <div className="border-sogan bg-sogan-subtle flex items-center gap-3 rounded-lg border px-6 py-3">
+    <section className="px-4 pt-8 lg:px-20">
+      <div className="border-sogan bg-sogan-subtle flex flex-wrap items-center gap-3 rounded-lg border px-4 py-3 lg:px-6">
         <Calendar size={20} className="text-sogan" aria-hidden />
         <p className="text-ink flex-1 text-sm font-semibold">{banner.message}</p>
         <Link href="/kos" className={buttonVariants({ variant: "ghost" })}>
@@ -35,7 +35,7 @@ export async function Featured() {
     return <p className="text-ink-soft text-sm">Belum ada kos terverifikasi. Coba cari dulu.</p>;
   }
   return (
-    <Reveal className="grid grid-cols-4 gap-8">
+    <Reveal className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
       {cards.map((l) => (
         <ListingCard key={l.id} {...toCardProps(l)} />
       ))}
