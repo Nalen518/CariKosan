@@ -295,7 +295,7 @@ function FilterView({
             </h1>
             <p className="text-ink-soft text-sm">Hasil langsung berubah saat filter diganti.</p>
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <SortSelect
               value={query.sort ?? ""}
               options={sorts}

@@ -133,7 +133,7 @@ export default function KosMap({
           ))}
         </ul>
       </section>
-      <div className="relative h-[55vh] flex-1 max-lg:order-first lg:h-auto">
+      <div className="relative h-[55vh] max-lg:order-first lg:h-auto lg:flex-1">
         <MapContainer
           center={START}
           zoom={15}

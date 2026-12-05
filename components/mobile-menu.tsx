@@ -5,7 +5,8 @@ import { usePathname } from "next/navigation";
 import { List, X } from "@phosphor-icons/react";
 
 // Hamburger for screens below lg (NFR-A11Y-04). Native <details>, so it opens without JS state;
-// it closes itself after a navigation. The parent must be `relative` (the panel hangs under it).
+// it closes itself after a navigation. The panel is display:none while closed: Chrome still lays out
+// closed <details> content, which would widen the page. The parent must be `relative` (the panel hangs under it).
 export function MobileMenu({ children }: { children: React.ReactNode }) {
   const ref = useRef<HTMLDetailsElement>(null);
   const pathname = usePathname();
@@ -19,7 +20,7 @@ export function MobileMenu({ children }: { children: React.ReactNode }) {
         <List size={24} className="group-open:hidden" aria-hidden />
         <X size={24} className="hidden group-open:block" aria-hidden />
       </summary>
-      <div className="bg-background absolute inset-x-0 top-full z-40 flex max-h-[calc(100dvh-64px)] flex-col gap-4 overflow-y-auto border-b px-4 py-4 shadow-[0_16px_40px_-8px_rgb(15_23_42/0.14)]">
+      <div className="bg-background absolute inset-x-0 top-full z-40 hidden max-h-[calc(100dvh-64px)] flex-col gap-4 overflow-y-auto border-b px-4 py-4 shadow-[0_16px_40px_-8px_rgb(15_23_42/0.14)] group-open:flex">
         {children}
       </div>
     </details>
