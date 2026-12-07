@@ -4,10 +4,13 @@ CariKosan is a web app that helps university students in Yogyakarta find a trust
 
 > Phase 1 is a pilot around Universitas Gadjah Mada (UGM). Listings marked **[Contoh]** are demo data, not real kos.
 
-|              |                              |
-| ------------ | ---------------------------- |
-| **Live app** | https://carikosan.xyz        |
-| **API**      | https://carikosan.xyz/api/v1 |
+|                              |                                                  |
+| ---------------------------- | ------------------------------------------------ |
+| **Live app**                 | https://carikosan.xyz                            |
+| **API**                      | https://carikosan.xyz/api/v1                     |
+| **Team**                     | https://carikosan.xyz/tentang/tim                |
+| **Deployment and user demo** | [DEPLOYMENT_AND_DEMO.md](DEPLOYMENT_AND_DEMO.md) |
+| **User manual**              | [docs/User_Manual.md](docs/User_Manual.md)       |
 
 ## Contents
 
@@ -40,7 +43,7 @@ CariKosan combines a more trustworthy kos marketplace with an AI search that und
 | AI comparison             | Compares up to 3 listings side by side and explains the trade-offs                                                                                                                    |
 | Filter search and map     | Classic filters (price, gender, facilities, distance to a UGM faculty) and a map, for students who prefer them                                                                        |
 | All-in price              | Every listing shows rent plus electricity, water, WiFi and cleaning as one monthly total, with the deposit shown separately                                                           |
-| Owner KTP verification    | Owners upload their KTP; OCR reads it and an admin decides. The KTP photo and the NIK, name and date of birth are deleted right after the decision and are never shown publicly       |
+| Owner KTP verification    | Owners upload their KTP. OCR reads it and an admin decides. The KTP photo and the NIK, name and date of birth are deleted right after the decision and are never shown publicly       |
 | Proof-of-stay reviews     | A tenant can review a kos only after a completed viewing, and the review appears once the owner confirms the stay                                                                     |
 | Viewing booking           | Tenants book a viewing in the owner's free hours. Owners confirm, and reminders are sent automatically                                                                                |
 | In-app chat               | Tenants and owners chat without sharing phone numbers. Writing a phone number or other contact shows a warning first, and the message is flagged for admins                           |
@@ -49,7 +52,7 @@ CariKosan combines a more trustworthy kos marketplace with an AI search that und
 | Admin console             | Admins moderate listings, decide KTP verifications, handle reports, review AI search logs and manage accounts. Every admin action is written to an audit log                          |
 | Privacy controls          | Users can download their data or delete their account from Settings. Phone numbers and emails are never shown to other users. See the [privacy policy](https://carikosan.xyz/privasi) |
 
-**Known limits:** phase 1 covers UGM only (20 faculty and school points, 16 kos areas). There is no in-app payment; payment is arranged with the owner. The UI is in Bahasa Indonesia only, and there is no native mobile app.
+**Known limits.** Phase 1 covers UGM only (20 faculty and school points, 16 kos areas). There is no in-app payment, so payment is arranged with the owner. The UI is in Bahasa Indonesia only, and there is no native mobile app.
 
 ## 3. Technology and why we chose it
 
@@ -76,13 +79,13 @@ Secrets are kept in environment variables on Vercel, Railway and Supabase Vault,
 
 ### Artificial intelligence
 
-| Technology                                                            | Why we chose it                                                                                                                                                                                                                              |
-| --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Pre-trained language model (`openai/gpt-5.6-luna` through OpenRouter) | It understands everyday Bahasa Indonesia, so students can type what they want. We do not need to train a model                                                                                                                               |
-| Grounded answers                                                      | The model only turns the request into filters and writes the reply. **The listings come from our own database query**; listing IDs the model invents are dropped. With no exact match, the search loosens budget, then distance, and says so |
-| Prompt-injection check and logs                                       | Attempts to make the AI ignore its rules are refused before the model is called. Every AI search is logged for admin review and deleted after 90 days                                                                                        |
-| No training on user data                                              | Requests go only to providers that do not collect or train on the data                                                                                                                                                                       |
-| PaddleOCR                                                             | Reads the NIK, name and date of birth from a KTP photo to help the admin check it. A person always makes the final decision                                                                                                                  |
+| Technology                                                            | Why we chose it                                                                                                                                                                                                                                  |
+| --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Pre-trained language model (`openai/gpt-5.6-luna` through OpenRouter) | It understands everyday Bahasa Indonesia, so students can type what they want. We do not need to train a model                                                                                                                                   |
+| Grounded answers                                                      | The model only turns the request into filters and writes the reply. **The listings come from our own database query**, and listing IDs the model invents are dropped. With no exact match, the search loosens budget, then distance, and says so |
+| Prompt-injection check and logs                                       | Attempts to make the AI ignore its rules are refused before the model is called. Every AI search is logged for admin review and deleted after 90 days                                                                                            |
+| No training on user data                                              | Requests go only to providers that do not collect or train on the data                                                                                                                                                                           |
+| PaddleOCR                                                             | Reads the NIK, name and date of birth from a KTP photo to help the admin check it. A person always makes the final decision                                                                                                                      |
 
 ### Application
 
@@ -107,27 +110,29 @@ You only need a browser. The app works on phones and desktops.
 4. **Sign in as an owner.** With another account, choose the owner role and try creating a listing and starting the KTP verification. Use a sample ID, never a real KTP.
 5. **Read how it works.** The **Tentang** pages explain the AI, verification and responsible AI, and **Kebijakan privasi** lists what data we keep.
 
+For a longer walk through with guest, tenant, owner and admin flows, see the [user demo](DEPLOYMENT_AND_DEMO.md#2-user-demo).
+
 ### Run it on your computer (optional)
 
-Requirements: Node 22+, pnpm, the Supabase CLI, and Docker for the local Supabase stack.
+You need Node 22 or newer, pnpm, the Supabase CLI and Docker for the local Supabase stack.
 
 ```bash
 pnpm install
 cp .env.example .env.local      # fill in the values
-supabase start                  # local Postgres/Auth/Storage; prints the keys for .env.local
-pnpm dev                        # http://localhost:3000
+supabase start                  # starts the local database and prints the keys for .env.local
+pnpm dev                        # opens on http://localhost:3000
 ```
 
-| Command                         | What it does                                                                    |
-| ------------------------------- | ------------------------------------------------------------------------------- |
-| `pnpm dev`                      | Dev server                                                                      |
-| `pnpm build` / `pnpm start`     | Production build / serve                                                        |
-| `pnpm check`                    | Typecheck + lint + format check + unit tests (run before every commit)          |
-| `pnpm test` / `pnpm test:watch` | Vitest unit tests (`*.test.ts` next to the code)                                |
-| `pnpm test:e2e`                 | Playwright E2E (`tests/e2e`); first run `pnpm exec playwright install chromium` |
-| `pnpm format`                   | Prettier write                                                                  |
+| Command                         | What it does                                                                              |
+| ------------------------------- | ----------------------------------------------------------------------------------------- |
+| `pnpm dev`                      | Dev server                                                                                |
+| `pnpm build` / `pnpm start`     | Production build / serve                                                                  |
+| `pnpm check`                    | Typecheck + lint + format check + unit tests (run before every commit)                    |
+| `pnpm test` / `pnpm test:watch` | Vitest unit tests (`*.test.ts` next to the code)                                          |
+| `pnpm test:e2e`                 | Playwright E2E (`tests/e2e`). The first time, run `pnpm exec playwright install chromium` |
+| `pnpm format`                   | Prettier write                                                                            |
 
-The OCR service (`services/ocr/`) runs separately; see its [README](services/ocr/README.md).
+The OCR service (`services/ocr/`) runs separately. See its [README](services/ocr/README.md).
 
 ## 5. Purpose of the software
 
@@ -192,17 +197,17 @@ app/
   (tenant)/akun/       tersimpan, viewing, ulasan, pengaturan
   (owner)/pemilik/     listing, pesan, jadwal, verifikasi
   (admin)/admin/       moderasi, verifikasi, laporan, ai-logs, pengguna, audit
-  api/v1/              Route Handlers — one folder per resource in API_Contract.md
+  api/v1/              Route Handlers, one folder per resource in API_Contract.md
 components/
   ui/                  shadcn/ui components (generated, owned by us)
   providers.tsx        Client providers (TanStack Query)
 lib/
   contracts/           Zod schemas + types shared by client and server
   server/
-    http.ts            withApi() + ApiError → RFC 7807 problem+json
+    http.ts            withApi() and ApiError, errors in RFC 7807 problem+json
     services/          Business rules (one service per domain, unit-tested)
     adapters/          OpenRouter, OCR client, mailer, storage helpers
-  supabase/            client.ts (browser) · server.ts (session) · admin.ts (service role) · proxy.ts
+  supabase/            client.ts (browser), server.ts (session), admin.ts (service role), proxy.ts
   env.ts               Zod-validated environment variables
 proxy.ts               Session refresh on every request (Next 16 name for middleware)
 supabase/              config.toml, SQL migrations (schema, RLS, pg_cron) and pgTAP tests
@@ -214,33 +219,32 @@ docs/                  PRD, SRD, API contract, information architecture
 
 ### Layering rule
 
-Route Handler → service → adapter → external system. Route Handlers only parse input (Zod), call one service and shape the response. Business rules live in `lib/server/services` so they can be tested without HTTP.
-
-```ts
-// app/api/v1/<resource>/route.ts
-export const GET = withApi(async (req: Request) => {
-  const query = someQuerySchema.parse(Object.fromEntries(new URL(req.url).searchParams));
-  return Response.json(await someService.list(query));
-});
-```
+A request goes from the Route Handler to a service, then to an adapter, then to the outside system. Route Handlers only check the input with a Zod schema, call one service and shape the response. They are wrapped in `withApi()`. Business rules live in `lib/server/services`, so they can be tested without HTTP.
 
 ### Scheduled jobs
 
-Supabase `pg_cron` + `pg_net` call `/api/v1/internal/jobs/*` (migration `20261129001200_cron.sql`). The app URL and the cron secret are read from Supabase Vault, so no secret is in the repo. Until both are set the calls are skipped. Set them once per environment in the Supabase SQL editor:
+Supabase `pg_cron` + `pg_net` call `/api/v1/internal/jobs/*` (migration `20261129001200_cron.sql`). The app URL and the cron secret are read from Supabase Vault, so no secret is in the repo. Until both are set the calls are skipped. Set them once per environment in the Supabase SQL editor, running each line on its own.
 
 ```sql
-select vault.create_secret('https://<app domain>', 'app_base_url');
-select vault.create_secret('<same value as CRON_SECRET>', 'cron_secret');
+select vault.create_secret('https://<app domain>', 'app_base_url')
+```
+
+```sql
+select vault.create_secret('<same value as CRON_SECRET>', 'cron_secret')
 ```
 
 ### More documents
 
-The docs are the source of truth, in this order:
+The docs are the source of truth, in this order.
 
-- [Software Requirements Document](<docs/SRD - CariKosan.md>): requirements, decisions and open items
-- [API contract](docs/API_Contract.md): every endpoint, request and response, error code and access rule
-- [Information architecture](docs/CariKosan_Information_Architecture_v2.md): architecture, folders and navigation
-- [Product Requirements Document](<docs/PRD - CariKosan.pdf>): the original product requirements
+| Document                                                                  | What it covers                                                   |
+| ------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| [Software Requirements Document](<docs/SRD - CariKosan.md>)               | Requirements, decisions and open items                           |
+| [API contract](docs/API_Contract.md)                                      | Every endpoint, request and response, error code and access rule |
+| [Information architecture](docs/CariKosan_Information_Architecture_v2.md) | Architecture, folders and navigation                             |
+| [Product Requirements Document](<docs/PRD - CariKosan.pdf>)               | The original product requirements                                |
+| [Deployment and user demo](DEPLOYMENT_AND_DEMO.md)                        | How we deploy and a step by step demo                            |
+| [User manual](docs/User_Manual.md)                                        | How to use the website                                           |
 
 ## 7. License
 
