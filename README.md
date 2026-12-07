@@ -4,13 +4,12 @@ CariKosan is a web app that helps university students in Yogyakarta find a trust
 
 > Phase 1 is a pilot around Universitas Gadjah Mada (UGM). Listings marked **[Contoh]** are demo data, not real kos.
 
-|                              |                                                  |
-| ---------------------------- | ------------------------------------------------ |
-| **Live app**                 | https://carikosan.xyz                            |
-| **API**                      | https://carikosan.xyz/api/v1                     |
-| **Team**                     | https://carikosan.xyz/tentang/tim                |
-| **Deployment and user demo** | [DEPLOYMENT_AND_DEMO.md](DEPLOYMENT_AND_DEMO.md) |
-| **User manual**              | [docs/User_Manual.md](docs/User_Manual.md)       |
+|                 |                                            |
+| --------------- | ------------------------------------------ |
+| **Live app**    | https://carikosan.xyz                      |
+| **API**         | https://carikosan.xyz/api/v1               |
+| **Team**        | https://carikosan.xyz/tentang/tim          |
+| **User manual** | [docs/User_Manual.md](docs/User_Manual.md) |
 
 ## Contents
 
@@ -109,8 +108,6 @@ You only need a browser. The app works on phones and desktops.
 3. **Sign in as a tenant.** Sign up with email or Google, choose the tenant role, and try saving kos, comparing them, booking a viewing and chatting with the owner. Try writing a phone number in the chat to see the warning.
 4. **Sign in as an owner.** With another account, choose the owner role and try creating a listing and starting the KTP verification. Use a sample ID, never a real KTP.
 5. **Read how it works.** The **Tentang** pages explain the AI, verification and responsible AI, and **Kebijakan privasi** lists what data we keep.
-
-For a longer walk through with guest, tenant, owner and admin flows, see the [user demo](DEPLOYMENT_AND_DEMO.md#2-user-demo).
 
 ### Run it on your computer (optional)
 
@@ -243,7 +240,6 @@ The docs are the source of truth, in this order.
 | [API contract](docs/API_Contract.md)                                      | Every endpoint, request and response, error code and access rule |
 | [Information architecture](docs/CariKosan_Information_Architecture_v2.md) | Architecture, folders and navigation                             |
 | [Product Requirements Document](<docs/PRD - CariKosan.pdf>)               | The original product requirements                                |
-| [Deployment and user demo](DEPLOYMENT_AND_DEMO.md)                        | How we deploy and a step by step demo                            |
 | [User manual](docs/User_Manual.md)                                        | How to use the website                                           |
 
 ## 7. License
