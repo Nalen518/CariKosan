@@ -26,6 +26,7 @@ const columns = [
       ["Cara kerja AI", "/tentang"],
       ["Cara verifikasi", "/tentang/verifikasi"],
       ["AI yang bertanggung jawab", "/tentang/ai-bertanggung-jawab"],
+      ["Tim pengembang", "/tentang/tim"],
       ["Kebijakan privasi", "/privasi"],
     ],
   },

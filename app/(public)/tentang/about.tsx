@@ -20,6 +20,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { StatusBadge } from "@/components/status-badge";
 import { buttonVariants } from "@/components/ui/button";
+import { team } from "./team";
 
 // Figma 21–23 About: shared by /tentang, /tentang/verifikasi, /tentang/ai-bertanggung-jawab. NFR-PRIV-05 (grounding, logging, what is stored),
 // FR-AI-S-04, FR-VER-05/07, FR-REV-02, FR-AILOG-01, C-6.
@@ -54,7 +55,38 @@ const views = [
       "Cari kos itu keputusan besar. Jadi AI kami punya aturan yang jelas soal apa yang boleh dan nggak boleh dilakukan.",
     body: <Responsible />,
   },
+  {
+    id: "tim",
+    href: "/tentang/tim",
+    label: "Tim pengembang",
+    title: ["Tim di balik", "CariKosan"],
+    intro: "Orang-orang yang membangun CariKosan dan peran masing-masing.",
+    body: <Team />,
+  },
 ];
+
+// Names, NIM and roles live in ./team.ts.
+function Team() {
+  return (
+    <section className="bg-cream flex flex-col gap-6 rounded-[20px] p-8">
+      <h2 className={h2}>Tim pengembang</h2>
+      <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        {team.map((m) => (
+          <li key={m.nim} className="bg-background flex items-start gap-4 rounded-lg border p-6">
+            <span className={iconBox}>
+              <User size={24} aria-hidden className="text-primary" />
+            </span>
+            <div className="flex flex-col gap-1">
+              <p className="text-ink text-lg leading-7 font-semibold">{m.name}</p>
+              <p className="text-muted-foreground text-sm">NIM {m.nim}</p>
+              <p className="text-ink-soft text-sm leading-6">{m.role}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
 
 const h2 = "text-ink text-[28px] leading-9 font-bold tracking-[-0.25px]";
 const iconBox = "bg-cream grid size-11 shrink-0 place-items-center rounded-md";
