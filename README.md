@@ -57,12 +57,12 @@ CariKosan combines a more trustworthy kos marketplace with an AI search that und
 
 ### Computer networks
 
-| Technology                                | Why we chose it                                                                                                                                                                      |
-| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| REST API with JSON over HTTPS (`/api/v1`) | One documented contract ([API_Contract.md](docs/API_Contract.md)) for every endpoint. Errors use the standard RFC 7807 format, so the frontend handles them the same way everywhere  |
-| Supabase Realtime                         | Chat messages and notifications appear without reloading the page                                                                                                                    |
-| Security headers and rate limits          | No page can be framed by another site. AI search is limited per user, per guest session and per IP address, and chat and reports are limited per user. Limits are stored in Postgres |
-| Signed upload URLs                        | Photos and KTP images go straight from the browser to storage, so large files never pass through the API                                                                             |
+| Technology                                | Why we chose it                                                                                                                                                                         |
+| ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| REST API with JSON over HTTPS (`/api/v1`) | One documented contract for every endpoint, with Zod schemas shared by client and server. Errors use the standard RFC 7807 format, so the frontend handles them the same way everywhere |
+| Supabase Realtime                         | Chat messages and notifications appear without reloading the page                                                                                                                       |
+| Security headers and rate limits          | No page can be framed by another site. AI search is limited per user, per guest session and per IP address, and chat and reports are limited per user. Limits are stored in Postgres    |
+| Signed upload URLs                        | Photos and KTP images go straight from the browser to storage, so large files never pass through the API                                                                                |
 
 ### Cloud computing
 
@@ -194,7 +194,7 @@ app/
   (tenant)/akun/       tersimpan, viewing, ulasan, pengaturan
   (owner)/pemilik/     listing, pesan, jadwal, verifikasi
   (admin)/admin/       moderasi, verifikasi, laporan, ai-logs, pengguna, audit
-  api/v1/              Route Handlers, one folder per resource in API_Contract.md
+  api/v1/              Route Handlers, one folder per resource
 components/
   ui/                  shadcn/ui components (generated, owned by us)
   providers.tsx        Client providers (TanStack Query)
@@ -211,7 +211,7 @@ supabase/              config.toml, SQL migrations (schema, RLS, pg_cron) and pg
 services/ocr/          Python FastAPI + PaddleOCR microservice (deployed separately)
 scripts/               Admin account and demo data scripts
 tests/e2e/             Playwright tests
-docs/                  PRD, SRD, API contract, information architecture
+docs/                  PRD, information architecture and user manual
 ```
 
 ### Layering rule
@@ -232,15 +232,11 @@ select vault.create_secret('<same value as CRON_SECRET>', 'cron_secret')
 
 ### More documents
 
-The docs are the source of truth, in this order.
-
-| Document                                                                  | What it covers                                                   |
-| ------------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| [Software Requirements Document](<docs/SRD - CariKosan.md>)               | Requirements, decisions and open items                           |
-| [API contract](docs/API_Contract.md)                                      | Every endpoint, request and response, error code and access rule |
-| [Information architecture](docs/CariKosan_Information_Architecture_v2.md) | Architecture, folders and navigation                             |
-| [Product Requirements Document](<docs/PRD - CariKosan.pdf>)               | The original product requirements                                |
-| [User manual](docs/User_Manual.md)                                        | How to use the website                                           |
+| Document                                                                    | What it covers                                                       |
+| --------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| [Product Requirements Document](<docs/PRD - CariKosan.pdf>)                 | The product requirements, users, features and scope                  |
+| [Information architecture](docs/CariKosan_LO2_Information_Architecture.pdf) | The first information architecture. The final build moved to Next.js |
+| [User manual](docs/User_Manual.md)                                          | How to use the website                                               |
 
 ## 7. License
 

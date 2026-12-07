@@ -1,7 +1,7 @@
 # OCR service (PaddleOCR)
 
 Extracts NIK, name and date of birth from a KTP photo for owner verification (feature F6).
-The contract is in `docs/API_Contract.md` §7. It is deployed separately (e.g. Railway) because PaddleOCR is too large for Vercel.
+It is deployed separately on Railway because PaddleOCR is too large for Vercel.
 
 - `app/main.py`: FastAPI app. Downloads the signed image into memory, runs PaddleOCR (English latin models, oneDNN off), returns fields + confidence. Never writes the image to disk and never logs it or the fields.
 - `app/ktp.py`: pure parser from OCR text lines to NIK (16 digits, else `null`), name and DOB (`YYYY-MM-DD`). Per-field confidence = recognition score of the line it came from (0 when not found); `overall` = mean of the three.
