@@ -4,12 +4,13 @@ CariKosan is a web app that helps university students in Yogyakarta find a trust
 
 > Phase 1 is a pilot around Universitas Gadjah Mada (UGM). Listings marked **[Contoh]** are demo data, not real kos.
 
-|                 |                                            |
-| --------------- | ------------------------------------------ |
-| **Live app**    | https://carikosan.xyz                      |
-| **API**         | https://carikosan.xyz/api/v1               |
-| **Team**        | https://carikosan.xyz/tentang/tim          |
-| **User manual** | [docs/User_Manual.md](docs/User_Manual.md) |
+|                 |                                                            |
+| --------------- | ---------------------------------------------------------- |
+| **Live app**    | https://carikosan.xyz                                      |
+| **API**         | https://carikosan.xyz/api/v1                               |
+| **Team**        | https://carikosan.xyz/tentang/tim                          |
+| **User manual** | [docs/User_Manual.md](docs/User_Manual.md)                 |
+| **Deployment**  | [docs/Deployment_Approach.md](docs/Deployment_Approach.md) |
 
 ## Contents
 
@@ -211,7 +212,7 @@ supabase/              config.toml, SQL migrations (schema, RLS, pg_cron) and pg
 services/ocr/          Python FastAPI + PaddleOCR microservice (deployed separately)
 scripts/               Admin account and demo data scripts
 tests/e2e/             Playwright tests
-docs/                  PRD, information architecture and user manual
+docs/                  PRD, information architecture, user manual and deployment approach
 ```
 
 ### Layering rule
@@ -237,6 +238,7 @@ select vault.create_secret('<same value as CRON_SECRET>', 'cron_secret')
 | [Product Requirements Document](<docs/PRD - CariKosan.pdf>)                 | The product requirements, users, features and scope                  |
 | [Information architecture](docs/CariKosan_LO2_Information_Architecture.pdf) | The first information architecture. The final build moved to Next.js |
 | [User manual](docs/User_Manual.md)                                          | How to use the website                                               |
+| [Deployment approach](docs/Deployment_Approach.md)                          | How the frontend and backend are deployed                            |
 
 ## 7. License
 
